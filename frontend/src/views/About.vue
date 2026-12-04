@@ -227,13 +227,17 @@
       </div>
       <div class="instore-location" v-for="loc in storeLocations" :key="loc.name">
         <div class="instore-location-header">
-          <h3 class="instore-location-name">{{ loc.name }}</h3>
-          <p class="instore-location-tagline">{{ loc.tagline }}</p>
-          <span class="instore-location-divider"></span>
+          <span class="instore-location-name">{{ loc.name }}</span>
+          <p class="instore-location-quote">&ldquo;{{ loc.tagline }}&rdquo;</p>
         </div>
-        <div class="instore-grid">
-          <div class="instore-item" v-for="img in loc.images" :key="img.src">
-            <img :src="img.src" :alt="img.alt" loading="lazy" />
+        <div class="instore-gallery">
+          <div class="instore-hero">
+            <img :src="loc.hero.src" :alt="loc.hero.alt" loading="lazy" />
+          </div>
+          <div class="instore-frames">
+            <div class="instore-frame" v-for="img in loc.frames" :key="img.src">
+              <img :src="img.src" :alt="img.alt" loading="lazy" />
+            </div>
           </div>
         </div>
       </div>
@@ -298,8 +302,8 @@ const storeLocations = [
   {
     name: '파주신세계 명품아울렛매장',
     tagline: '유럽 럭셔리 셀렉트숍 속, 벨크로캣의 자리',
-    images: [
-      { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
+    hero: { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
+    frames: [
       { src: '/store-gray-polo-rack.jpg', alt: 'Velcrocat gray polo on rack in store' },
       { src: '/store-paju-knit.jpg', alt: 'Velcrocat cream knit on display in store' },
       { src: '/store-paju-cardigan.jpg', alt: 'Velcrocat navy cardigan on display in store' }
@@ -308,8 +312,8 @@ const storeLocations = [
   {
     name: '광명롯데 명품아울렛매장',
     tagline: '감각적인 큐레이션으로 완성한 일상',
-    images: [
-      { src: '/store-gwangmyeong-entrance.jpg', alt: 'Velcrocat store entrance in Gwangmyeong Lotte outlet' },
+    hero: { src: '/store-gwangmyeong-entrance.jpg', alt: 'Velcrocat store entrance in Gwangmyeong Lotte outlet' },
+    frames: [
       { src: '/store-gwangmyeong-signage.jpg', alt: 'Velcrocat signage in Gwangmyeong Lotte outlet' },
       { src: '/store-gwangmyeong-rack.jpg', alt: 'Velcrocat rack display in Gwangmyeong Lotte outlet' },
       { src: '/store-polo-black.jpg', alt: 'Velcrocat black polo in store' }
@@ -318,8 +322,8 @@ const storeLocations = [
   {
     name: '울산롯데 명품아울렛매장',
     tagline: '니트 한 벌에 담긴 섬세한 디테일',
-    images: [
-      { src: '/store-ulsan-entrance.jpg', alt: 'Velcrocat store entrance in Ulsan Lotte outlet' },
+    hero: { src: '/store-ulsan-entrance.jpg', alt: 'Velcrocat store entrance in Ulsan Lotte outlet' },
+    frames: [
       { src: '/store-ulsan-rack.jpg', alt: 'Velcrocat rack display in Ulsan Lotte outlet' },
       { src: '/store-ulsan-tshirt.jpg', alt: 'Velcrocat t-shirt on display in Ulsan Lotte outlet' },
       { src: '/store-ulsan-polo.jpg', alt: 'Velcrocat polo on display in Ulsan Lotte outlet' }
@@ -1285,52 +1289,76 @@ onUnmounted(() => {
 }
 .instore-location.visible { opacity: 1; transform: translateY(0); }
 .instore-location:last-child { margin-bottom: 0; }
-.instore-location-header { text-align: center; margin-bottom: 28px; }
+.instore-location-header { text-align: center; margin-bottom: 36px; }
 .instore-location-name {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #111;
-  margin-bottom: 8px;
-}
-.instore-location-tagline {
-  font-size: 14px;
-  color: #767676;
-  margin-bottom: 16px;
-  letter-spacing: 0.2px;
-}
-.instore-location-divider {
   display: inline-block;
-  width: 36px;
-  height: 2px;
-  background: #111;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #999;
+  margin-bottom: 14px;
 }
-.instore-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+.instore-location-quote {
+  font-family: Georgia, 'Noto Serif KR', serif;
+  font-style: italic;
+  font-size: 22px;
+  line-height: 1.6;
+  color: #111;
+  max-width: 560px;
+  margin: 0 auto;
 }
-.instore-item {
+
+/* 갤러리 월: 히어로 1장 + 액자형 보조 사진 3장 */
+.instore-gallery {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+.instore-hero {
+  flex: 0 0 42%;
   aspect-ratio: 3/4;
   overflow: hidden;
   background: #f5f5f5;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.14);
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.instore-location.visible .instore-item { opacity: 1; transform: translateY(0); }
-.instore-location.visible .instore-item:nth-child(1) { transition-delay: 0s; }
-.instore-location.visible .instore-item:nth-child(2) { transition-delay: 0.08s; }
-.instore-location.visible .instore-item:nth-child(3) { transition-delay: 0.16s; }
-.instore-location.visible .instore-item:nth-child(4) { transition-delay: 0.24s; }
-.instore-item img {
+.instore-location.visible .instore-hero { opacity: 1; transform: translateY(0); }
+.instore-hero img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  transition: transform 0.4s;
+  object-fit: cover;
+  object-position: center 25%;
 }
-.instore-item:hover img { transform: scale(1.05); }
+.instore-frames {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.instore-frame {
+  background: #fff;
+  padding: 10px;
+  border: 1px solid #ebebeb;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.instore-frame:nth-child(2) { margin-left: 40px; }
+.instore-location.visible .instore-frame { opacity: 1; transform: translateY(0); }
+.instore-location.visible .instore-frame:nth-child(1) { transition-delay: 0.1s; }
+.instore-location.visible .instore-frame:nth-child(2) { transition-delay: 0.2s; }
+.instore-location.visible .instore-frame:nth-child(3) { transition-delay: 0.3s; }
+.instore-location.visible .instore-frame:hover { transform: translateY(-6px); box-shadow: 0 18px 30px rgba(0, 0, 0, 0.16); transition-delay: 0s; }
+.instore-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
 
 /* 브랜드 푸터 */
 .brand-footer {
@@ -1413,8 +1441,12 @@ onUnmounted(() => {
   .brand-nav-name { font-size: 13px; letter-spacing: 1px; }
   .brand-nav-right { display: none; }
   .pickup-grid { grid-template-columns: repeat(2, 1fr); }
-  .instore-grid { grid-template-columns: repeat(2, 1fr); }
   .instore-location { margin-bottom: 48px; }
+  .instore-location-quote { font-size: 18px; }
+  .instore-gallery { flex-direction: column; gap: 20px; }
+  .instore-hero { flex-basis: auto; width: 100%; aspect-ratio: 4/3; }
+  .instore-frames { flex-direction: row; flex-wrap: wrap; gap: 16px; }
+  .instore-frame { flex: 1 1 calc(50% - 8px); margin-left: 0 !important; }
   .hero-title {
     font-size: 42px;
     letter-spacing: 4px;
