@@ -226,7 +226,11 @@
         <p class="pickup-sub">{{ t('about.storeSub') }}</p>
       </div>
       <div class="instore-location" v-for="loc in storeLocations" :key="loc.name">
-        <h3 class="instore-location-name">{{ loc.name }}</h3>
+        <div class="instore-location-header">
+          <h3 class="instore-location-name">{{ loc.name }}</h3>
+          <p class="instore-location-tagline">{{ loc.tagline }}</p>
+          <span class="instore-location-divider"></span>
+        </div>
         <div class="instore-grid">
           <div class="instore-item" v-for="img in loc.images" :key="img.src">
             <img :src="img.src" :alt="img.alt" loading="lazy" />
@@ -293,6 +297,7 @@ const pickupItems = ref([]);
 const storeLocations = [
   {
     name: '파주신세계 명품아울렛매장',
+    tagline: '유럽 럭셔리 셀렉트숍 속, 벨크로캣의 자리',
     images: [
       { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
       { src: '/store-gray-polo-rack.jpg', alt: 'Velcrocat gray polo on rack in store' },
@@ -302,6 +307,7 @@ const storeLocations = [
   },
   {
     name: '광명롯데 명품아울렛매장',
+    tagline: '감각적인 큐레이션으로 완성한 일상',
     images: [
       { src: '/store-gwangmyeong-entrance.jpg', alt: 'Velcrocat store entrance in Gwangmyeong Lotte outlet' },
       { src: '/store-gwangmyeong-signage.jpg', alt: 'Velcrocat signage in Gwangmyeong Lotte outlet' },
@@ -311,6 +317,7 @@ const storeLocations = [
   },
   {
     name: '울산롯데 명품아울렛매장',
+    tagline: '니트 한 벌에 담긴 섬세한 디테일',
     images: [
       { src: '/store-ulsan-entrance.jpg', alt: 'Velcrocat store entrance in Ulsan Lotte outlet' },
       { src: '/store-ulsan-rack.jpg', alt: 'Velcrocat rack display in Ulsan Lotte outlet' },
@@ -465,7 +472,7 @@ onMounted(() => {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-  document.querySelectorAll('.about-page .section, .about-page .value-card, .about-page .feature-item').forEach(el => {
+  document.querySelectorAll('.about-page .section, .about-page .value-card, .about-page .feature-item, .about-page .instore-location').forEach(el => {
     observer.observe(el);
   });
 });
@@ -1270,25 +1277,31 @@ onUnmounted(() => {
 
 /* 매장 입점 스냅샷 */
 .instore { max-width: 1440px; }
-.instore-location { margin-bottom: 72px; }
+.instore-location {
+  margin-bottom: 72px;
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.instore-location.visible { opacity: 1; transform: translateY(0); }
 .instore-location:last-child { margin-bottom: 0; }
+.instore-location-header { text-align: center; margin-bottom: 28px; }
 .instore-location-name {
-  text-align: center;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
   color: #111;
-  padding-bottom: 18px;
-  margin-bottom: 28px;
-  position: relative;
+  margin-bottom: 8px;
 }
-.instore-location-name::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+.instore-location-tagline {
+  font-size: 14px;
+  color: #767676;
+  margin-bottom: 16px;
+  letter-spacing: 0.2px;
+}
+.instore-location-divider {
+  display: inline-block;
   width: 36px;
   height: 2px;
   background: #111;
@@ -1302,7 +1315,15 @@ onUnmounted(() => {
   aspect-ratio: 3/4;
   overflow: hidden;
   background: #f5f5f5;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
+.instore-location.visible .instore-item { opacity: 1; transform: translateY(0); }
+.instore-location.visible .instore-item:nth-child(1) { transition-delay: 0s; }
+.instore-location.visible .instore-item:nth-child(2) { transition-delay: 0.08s; }
+.instore-location.visible .instore-item:nth-child(3) { transition-delay: 0.16s; }
+.instore-location.visible .instore-item:nth-child(4) { transition-delay: 0.24s; }
 .instore-item img {
   width: 100%;
   height: 100%;
