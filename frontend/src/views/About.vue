@@ -225,9 +225,12 @@
         <h2 class="section-title">{{ t('about.storeTitle') }}</h2>
         <p class="pickup-sub">{{ t('about.storeSub') }}</p>
       </div>
-      <div class="instore-grid">
-        <div class="instore-item" v-for="img in storeImages" :key="img.src">
-          <img :src="img.src" :alt="img.alt" loading="lazy" />
+      <div class="instore-location" v-for="loc in storeLocations" :key="loc.name">
+        <h3 class="instore-location-name">{{ loc.name }}</h3>
+        <div class="instore-grid">
+          <div class="instore-item" v-for="img in loc.images" :key="img.src">
+            <img :src="img.src" :alt="img.alt" loading="lazy" />
+          </div>
         </div>
       </div>
     </section>
@@ -287,15 +290,34 @@ const { t } = useI18n();
 const { lf } = useLocalized();
 const storyRef = ref(null);
 const pickupItems = ref([]);
-const storeImages = [
-  { src: '/store-polo-black.jpg', alt: 'Velcrocat black polo in store' },
-  { src: '/store-tee-mixed.jpg', alt: 'Velcrocat rack display in store' },
-  { src: '/store-navy-cardigan-rack.jpg', alt: 'Velcrocat navy cardigan on rack in store' },
-  { src: '/store-gray-cardigan-rack.jpg', alt: 'Velcrocat gray cardigan on rack in store' },
-  { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
-  { src: '/store-cream-sweater-rack.jpg', alt: 'Velcrocat cream sweater on rack in store' },
-  { src: '/store-cream-vneck-rack.jpg', alt: 'Velcrocat cream v-neck sweater on rack in store' },
-  { src: '/store-gray-polo-rack.jpg', alt: 'Velcrocat gray polo on rack in store' }
+const storeLocations = [
+  {
+    name: '파주신세계 명품아울렛매장',
+    images: [
+      { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
+      { src: '/store-gray-polo-rack.jpg', alt: 'Velcrocat gray polo on rack in store' },
+      { src: '/store-paju-knit.jpg', alt: 'Velcrocat cream knit on display in store' },
+      { src: '/store-paju-cardigan.jpg', alt: 'Velcrocat navy cardigan on display in store' }
+    ]
+  },
+  {
+    name: '광명롯데 명품아울렛매장',
+    images: [
+      { src: '/store-gwangmyeong-entrance.jpg', alt: 'Velcrocat store entrance in Gwangmyeong Lotte outlet' },
+      { src: '/store-gwangmyeong-signage.jpg', alt: 'Velcrocat signage in Gwangmyeong Lotte outlet' },
+      { src: '/store-gwangmyeong-rack.jpg', alt: 'Velcrocat rack display in Gwangmyeong Lotte outlet' },
+      { src: '/store-polo-black.jpg', alt: 'Velcrocat black polo in store' }
+    ]
+  },
+  {
+    name: '울산롯데 명품아울렛매장',
+    images: [
+      { src: '/store-ulsan-entrance.jpg', alt: 'Velcrocat store entrance in Ulsan Lotte outlet' },
+      { src: '/store-ulsan-rack.jpg', alt: 'Velcrocat rack display in Ulsan Lotte outlet' },
+      { src: '/store-ulsan-tshirt.jpg', alt: 'Velcrocat t-shirt on display in Ulsan Lotte outlet' },
+      { src: '/store-ulsan-polo.jpg', alt: 'Velcrocat polo on display in Ulsan Lotte outlet' }
+    ]
+  }
 ];
 const bgAudio = ref(null);
 const musicStarted = ref(false);
@@ -1248,6 +1270,29 @@ onUnmounted(() => {
 
 /* 매장 입점 스냅샷 */
 .instore { max-width: 1440px; }
+.instore-location { margin-bottom: 72px; }
+.instore-location:last-child { margin-bottom: 0; }
+.instore-location-name {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #111;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+  position: relative;
+}
+.instore-location-name::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 2px;
+  background: #111;
+}
 .instore-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1348,6 +1393,7 @@ onUnmounted(() => {
   .brand-nav-right { display: none; }
   .pickup-grid { grid-template-columns: repeat(2, 1fr); }
   .instore-grid { grid-template-columns: repeat(2, 1fr); }
+  .instore-location { margin-bottom: 48px; }
   .hero-title {
     font-size: 42px;
     letter-spacing: 4px;
