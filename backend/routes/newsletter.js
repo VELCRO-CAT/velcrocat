@@ -25,9 +25,24 @@ const transporter = nodemailer.createTransport({
   tls: { rejectUnauthorized: false }
 });
 
+// 회원 공지 수신 대상: 관리자 제외. 단, 이 주소는 관리자 계정이지만 일반 회원처럼 받음.
+const NOTICE_INCLUDE_ADMINS = ['velcrocat7@naver.com'];
+async function memberNoticeTargets() {
+  const rows = await db('users').select('email', 'role');
+  const emails = (rows || [])
+    .filter(u => u.role !== 'admin' || NOTICE_INCLUDE_ADMINS.includes(String(u.email || '').toLowerCase()))
+    .map(u => String(u.email || '').trim().toLowerCase())
+    .filter(e => EMAIL_RE.test(e));
+  return [...new Set(emails)];
+}
+
 // 명품 미니멀 HTML 래퍼 — 본문(plain text 또는 HTML)을 감쌈
-function wrapEmail(subject, body, to) {
-  const unsubUrl = `${SITE_URL}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken(to))}`;
+// notice=true: 회원 공지(수신거부 링크 대신 공지 안내 문구)
+function wrapEmail(subject, body, to, notice = false) {
+  const footer = notice
+    ? '본 메일은 VELCROCAT 회원님께 드리는 안내 메일입니다.'
+    : `본 메일은 VELCROCAT 뉴스레터 구독자에게 발송되었습니다.<br>
+          <a href="${SITE_URL}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken(to))}" style="color:#4A433C">수신거부</a>`;
   return `
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>${subject}</title></head>
@@ -44,8 +59,7 @@ function wrapEmail(subject, body, to) {
           <div style="font-size:14px;line-height:1.75;color:#1A1714">${body}</div>
         </td></tr>
         <tr><td style="padding:24px 40px;border-top:1px solid #E8E0CF;text-align:center;font-size:10.5px;letter-spacing:0.04em;color:#4A433C">
-          본 메일은 VELCROCAT 뉴스레터 구독자에게 발송되었습니다.<br>
-          <a href="${unsubUrl}" style="color:#4A433C">수신거부</a>
+          ${footer}
         </td></tr>
       </table>
     </td></tr>
@@ -117,14 +131,18 @@ router.delete('/:id', adminMiddleware, async (req, res) => {
 });
 
 // 관리자 — 발송
-// body: { subject, body, recipients?: string[] | 'all', testTo?: string }
-// recipients 미지정 또는 'all' 이면 전체 구독자, testTo 가 있으면 그 주소로만 시험 발송.
+// body: { subject, body, recipients?: string[] | 'all', audience?: 'members', testTo?: string }
+// recipients 미지정 또는 'all' 이면 전체 구독자, audience='members' 면 전체 회원 공지(관리자 제외),
+// testTo 가 있으면 그 주소로만 시험 발송.
 router.post('/send', adminMiddleware, async (req, res) => {
   try {
     const subject = String(req.body?.subject || '').trim();
     const body = String(req.body?.body || '').trim();
     const testTo = String(req.body?.testTo || '').trim().toLowerCase();
     const recipientsInput = req.body?.recipients;
+    const toMembers = req.body?.audience === 'members';
+    // 회원에게 직접 보내는 메일(전체 공지·개별 메일)은 구독 수신거부 문구 대신 회원 안내 문구
+    const notice = toMembers || Array.isArray(recipientsInput);
 
     console.log(`[newsletter /send] 진입 · subject="${subject.slice(0, 40)}" · testTo="${testTo}" · bodyLen=${body.length}`);
 
@@ -143,6 +161,8 @@ router.post('/send', adminMiddleware, async (req, res) => {
     if (testTo) {
       if (!EMAIL_RE.test(testTo)) return res.status(400).json({ error: '시험 발송 주소가 올바르지 않습니다' });
       targets = [testTo];
+    } else if (toMembers) {
+      targets = await memberNoticeTargets();
     } else if (Array.isArray(recipientsInput) && recipientsInput.length > 0) {
       targets = recipientsInput
         .map(e => String(e || '').trim().toLowerCase())
@@ -171,21 +191,32 @@ router.post('/send', adminMiddleware, async (req, res) => {
     const from = `"VELCROCAT" <${process.env.MAIL_USER}>`;
 
     // 개인정보 보호를 위해 개별 발송 (BCC 묶음 회피), 수신자별 수신거부 링크 포함
-    let sent = 0;
-    const failures = [];
-    for (const to of targets) {
-      try {
-        const html = wrapEmail(subject, safeBody, to);
-        const info = await transporter.sendMail({ from, to, subject, html });
-        sent++;
-        console.log(`[newsletter /send] ✓ ${to} · messageId=${info.messageId}`);
-      } catch (err) {
-        failures.push({ to, error: err.message });
-        console.error(`[newsletter /send] ✗ ${to} :: ${err.message}`);
+    const sendAll = async () => {
+      let sent = 0;
+      const failures = [];
+      for (const to of targets) {
+        try {
+          const html = wrapEmail(subject, safeBody, to, notice);
+          const info = await transporter.sendMail({ from, to, subject, html });
+          sent++;
+          console.log(`[newsletter /send] ✓ ${to} · messageId=${info.messageId}`);
+        } catch (err) {
+          failures.push({ to, error: err.message });
+          console.error(`[newsletter /send] ✗ ${to} :: ${err.message}`);
+        }
       }
+      console.log(`[newsletter /send] 완료 · 성공 ${sent}/${targets.length} · 실패 ${failures.length}`);
+      return { sent, failures };
+    };
+
+    // 전체 회원 공지는 인원이 많아 요청 시간 초과 위험 → 바로 응답하고 백그라운드 발송
+    // shortcut: 결과는 서버 로그로만 남음, 발송 이력을 화면에서 봐야 하면 발송 기록 테이블 추가
+    if (toMembers && !testTo) {
+      sendAll().catch(e => console.error('[newsletter /send bg]', e.message));
+      return res.status(202).json({ ok: true, queued: true, total: targets.length });
     }
 
-    console.log(`[newsletter /send] 완료 · 성공 ${sent}/${targets.length} · 실패 ${failures.length}`);
+    const { sent, failures } = await sendAll();
     res.json({
       ok: true,
       total: targets.length,

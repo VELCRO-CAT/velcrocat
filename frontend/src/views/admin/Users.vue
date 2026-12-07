@@ -9,6 +9,9 @@
           <h1 class="a-title">회원 관리</h1>
           <p class="a-sub">가입 회원 {{ users.length }}명 · 이번 달 신규 {{ newThisMonth }}명</p>
         </div>
+        <button class="a-btn a-btn-primary bulk-btn" :disabled="!noticeCount" @click="openMailDialog(null)">
+          <v-icon size="16">mdi-email-multiple-outline</v-icon>전체 공지 메일
+        </button>
       </header>
 
       <section class="a-stats">
@@ -100,8 +103,12 @@
   <v-dialog v-model="mailDialog" max-width="640" persistent scrollable>
     <v-card>
       <v-card-title class="pa-5 pb-3 text-body-1 font-weight-bold">
-        메일 보내기
-        <p class="text-caption text-grey mt-1" style="font-weight:400">받는 사람: {{ mailTarget?.name }} ({{ mailTarget?.email }})</p>
+        {{ mailTarget ? '메일 보내기' : '전체 회원 공지 메일' }}
+        <p v-if="mailTarget" class="text-caption text-grey mt-1" style="font-weight:400">받는 사람: {{ mailTarget.name }} ({{ mailTarget.email }})</p>
+        <template v-else>
+          <p class="text-caption text-grey mt-1" style="font-weight:400">받는 사람: 전체 회원 {{ noticeCount }}명 (관리자 제외)</p>
+          <p class="bulk-note">공지(약관 변경, 배송·운영 안내 등)만 보낼 수 있어요. 할인·신상품 같은 광고성 내용은 수신 동의를 받은 구독자에게만 보낼 수 있습니다.</p>
+        </template>
       </v-card-title>
       <v-divider />
       <v-card-text class="pa-5">
@@ -181,6 +188,12 @@
       </v-card-text>
       <v-divider />
       <v-card-actions class="pa-4">
+        <v-btn
+          v-if="!mailTarget && authStore.user?.email"
+          variant="text"
+          :disabled="mailSending || !mailForm.subject.trim() || !hasMailContent"
+          @click="sendTestMail"
+        >내 메일로 시험 발송</v-btn>
         <v-spacer />
         <v-btn variant="outlined" @click="closeMailDialog">닫기</v-btn>
         <v-btn
@@ -384,11 +397,50 @@ function blocksToHtml(blocks) {
     .join('\n');
 }
 
-async function sendMail() {
+// 전체 공지 수신 대상 미리보기 (실제 대상은 서버가 다시 계산)
+const NOTICE_INCLUDE_ADMINS = ['velcrocat7@naver.com'];
+const noticeCount = computed(() => users.value.filter(u =>
+  u.email && (u.role !== 'admin' || NOTICE_INCLUDE_ADMINS.includes(u.email.toLowerCase()))
+).length);
+
+async function sendBulk(testTo) {
+  const payload = {
+    subject: mailForm.value.subject.trim(),
+    body: blocksToHtml(mailBlocks.value),
+    audience: 'members',
+    ...(testTo ? { testTo } : {})
+  };
+  const res = await axios.post('/api/newsletter/send', payload);
+  if (testTo) {
+    if (res.data.sent > 0) mailSuccess.value = `${testTo} 로 시험 메일을 보냈습니다. 받은 메일을 확인해 보세요.`;
+    else mailError.value = res.data.failures?.[0]?.error || '시험 발송에 실패했습니다';
+    return;
+  }
+  mailSuccess.value = `회원 ${res.data.total}명에게 발송을 시작했습니다. 인원이 많으면 모두 도착하는 데 몇 분 걸릴 수 있어요.`;
+  mailForm.value = { subject: '' };
+  mailBlocks.value = [{ type: 'text', content: '' }];
+}
+
+async function sendTestMail() {
   mailError.value = '';
   mailSuccess.value = '';
   mailSending.value = true;
   try {
+    await sendBulk(authStore.user?.email);
+  } catch (e) {
+    mailError.value = e.response?.data?.error || '시험 발송에 실패했습니다';
+  } finally {
+    mailSending.value = false;
+  }
+}
+
+async function sendMail() {
+  mailError.value = '';
+  mailSuccess.value = '';
+  if (!mailTarget.value && !confirm(`전체 회원 ${noticeCount.value}명에게 공지 메일을 보낼까요? 보낸 뒤에는 취소할 수 없습니다.`)) return;
+  mailSending.value = true;
+  try {
+    if (!mailTarget.value) { await sendBulk(); return; }
     const res = await axios.post('/api/newsletter/send', {
       subject: mailForm.value.subject.trim(),
       body: blocksToHtml(mailBlocks.value),
@@ -410,6 +462,18 @@ async function sendMail() {
 </script>
 
 <style scoped>
+.bulk-btn { height: 38px; padding: 0 16px; font-size: 13px; flex-shrink: 0; }
+.bulk-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: #fff4dc;
+  color: #8a5a00;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: normal;
+}
 .tone-kakao { --tone-bg: #fff6b8; --tone-fg: #6b5a00; }
 .tone-naver { --tone-bg: #e3f7eb; --tone-fg: #03803c; }
 .tone-normal { --tone-bg: #f2f2f2; --tone-fg: #555; }
