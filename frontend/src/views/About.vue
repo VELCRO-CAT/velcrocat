@@ -154,7 +154,7 @@
           :key="kw"
           class="values-phrase"
           :class="{ filled: valuesFilled > i }"
-        >{{ t(`about.value${i + 1}`) }}<sup class="values-kw">{{ kw }}</sup> </span>
+        >{{ t(`about.value${i + 1}`) }}</span>
       </h2>
     </section>
 
@@ -1081,36 +1081,27 @@ onUnmounted(() => {
 }
 
 /* 브랜드 가치 */
-.values { padding-top: 140px; padding-bottom: 140px; }
+.values { padding-top: 160px; padding-bottom: 160px; text-align: center; }
 .values-label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: #999;
-  margin-bottom: 36px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  color: #aaa;
+  margin-bottom: 48px;
 }
 .values-manifesto {
-  max-width: 960px;
-  font-size: 42px;
-  font-weight: 800;
-  line-height: 1.55;
-  letter-spacing: -0.5px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: -0.3px;
   word-break: keep-all;
 }
 .values-phrase {
-  color: #c8c8c8;
-  transition: color 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  display: block;
+  color: #d4d4d4;
+  transition: color 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .values-phrase.filled { color: #111; }
-.values-kw {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-left: 6px;
-  vertical-align: super;
-  color: inherit;
-  opacity: 0.6;
-}
 
 /* 특징 */
 .features-layout {
@@ -1494,10 +1485,9 @@ onUnmounted(() => {
   }
   .story-desc { font-size: 16px; }
   .section { padding: 60px 16px; }
-  .values { padding-top: 80px; padding-bottom: 80px; }
-  .values-label { margin-bottom: 20px; }
-  .values-manifesto { font-size: 24px; line-height: 1.6; }
-  .values-kw { font-size: 9px; letter-spacing: 1px; margin-left: 4px; }
+  .values { padding-top: 96px; padding-bottom: 96px; }
+  .values-label { margin-bottom: 28px; }
+  .values-manifesto { font-size: 21px; line-height: 1.9; }
   .features-layout {
     flex-direction: column;
     gap: 40px;
