@@ -82,6 +82,9 @@
         </svg>
         <span class="hero-sound-label">{{ isMuted ? t('about.soundTurnOn') : t('about.soundTurnOff') }}</span>
       </button>
+      <div class="hero-scroll-cue" aria-hidden="true">
+        <span class="hero-scroll-cue-line"></span>
+      </div>
     </section>
 
     <!-- 마키 텍스트 -->
@@ -390,12 +393,20 @@ function getScrollTop() {
 }
 
 // 스크롤 시 네비바 배경 + 글씨 색 전환
+let lastScrollTop = 0;
 function handleScroll() {
   const nav = document.querySelector('.brand-nav');
   const page = document.querySelector('.about-page');
   if (!nav || !page) return;
   const scrollTop = getScrollTop();
   updateMusicVolume(scrollTop);
+  // 아래로 스크롤하면 숨기고, 위로 스크롤하거나 최상단이면 다시 보여줌
+  if (scrollTop > lastScrollTop && scrollTop > 160) {
+    nav.classList.add('nav-hidden');
+  } else {
+    nav.classList.remove('nav-hidden');
+  }
+  lastScrollTop = Math.max(0, scrollTop);
   const marquee = page.querySelector('.marquee-section');
   const parallax = page.querySelector('.parallax-wrap');
   const darkEnd = (marquee ? marquee.offsetTop + marquee.offsetHeight : window.innerHeight) +
@@ -514,11 +525,14 @@ onUnmounted(() => {
   gap: 20px;
   background: transparent;
   backdrop-filter: none;
-  transition: background 0.3s;
+  transition: background 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
   min-height: 52px;
   flex-wrap: nowrap;
   overflow: hidden;
+}
+.brand-nav.nav-hidden {
+  transform: translateY(-100%);
 }
 /* 흰 배경 영역에서도 메뉴 항상 표시 */
 
@@ -645,6 +659,34 @@ onUnmounted(() => {
   color: #111;
 }
 .hero-sound-label { line-height: 1; }
+
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 56px;
+  background: rgba(255,255,255,0.25);
+  overflow: hidden;
+  z-index: 5;
+}
+.hero-scroll-cue-line {
+  position: absolute;
+  top: -56px;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  background: linear-gradient(to bottom, transparent, #fff, transparent);
+  animation: heroScrollCue 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes heroScrollCue {
+  0% { top: -56px; }
+  100% { top: 56px; }
+}
+@media (max-width: 600px) {
+  .hero-scroll-cue { display: none; }
+}
 @media (max-width: 600px) {
   .hero-sound-btn {
     bottom: 24px;
@@ -1011,11 +1053,21 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story.visible .story-visual {
+  clip-path: inset(0 0 0% 0);
 }
 .story-gif {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transform: scale(1.15);
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story.visible .story-gif {
+  transform: scale(1);
 }
 .story-text { flex: 1; }
 .story-desc {
@@ -1090,6 +1142,11 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.features.visible .features-visual {
+  clip-path: inset(0 0 0% 0);
 }
 .features-gif {
   width: 100%;
@@ -1098,6 +1155,11 @@ onUnmounted(() => {
   position: absolute;
   top: 0;
   left: 0;
+  transform: scale(1.15);
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.features.visible .features-gif {
+  transform: scale(1);
 }
 .features-list { flex: 1; }
 .feature-item {
