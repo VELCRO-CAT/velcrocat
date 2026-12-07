@@ -4,39 +4,126 @@
   <v-main class="bg-grey-lighten-4 admin-page">
     <v-container class="admin-container">
       <header class="dash-head">
-        <p class="dash-date">{{ todayLabel }}</p>
-        <h1 class="dash-title">안녕하세요, {{ username }}님</h1>
+        <div>
+          <p class="dash-date">{{ todayLabel }}</p>
+          <h1 class="dash-title">안녕하세요, {{ username }}님</h1>
+        </div>
+        <span class="dash-range">최근 30일 기준</span>
       </header>
 
       <v-progress-circular v-if="loading" indeterminate color="grey-darken-3" class="d-block mx-auto my-12" />
+      <p v-else-if="error" class="dash-error">대시보드 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>
 
       <template v-else>
-        <!-- 핵심 지표 -->
-        <section class="kpi-grid">
-          <router-link to="/admin/orders" class="kpi-card kpi-revenue">
-            <span class="kpi-label">총 매출</span>
-            <span class="kpi-value">₩{{ fmt(stats.totalRevenue) }}</span>
-            <span class="kpi-foot">결제 완료 주문 기준</span>
-          </router-link>
-          <router-link v-for="k in kpis" :key="k.to" :to="k.to" class="kpi-card">
-            <span class="kpi-label">{{ k.label }}</span>
-            <span class="kpi-value">{{ fmt(stats[k.key]) }}</span>
-            <span class="kpi-foot">전체 보기<v-icon size="14">mdi-arrow-right</v-icon></span>
+        <!-- 오늘 처리할 일 -->
+        <section class="todo-grid">
+          <router-link v-for="t in todos" :key="t.label" :to="t.to" class="todo" :class="{ empty: !t.count }">
+            <span class="todo-icon"><v-icon size="18">{{ t.icon }}</v-icon></span>
+            <span class="todo-text">
+              <span class="todo-label">{{ t.label }}</span>
+              <span class="todo-count">{{ t.count ? `${t.count}건` : '없음' }}</span>
+            </span>
+            <v-icon size="16" class="todo-arrow">mdi-chevron-right</v-icon>
           </router-link>
         </section>
 
-        <!-- 바로가기 -->
-        <section class="shortcuts">
-          <h2 class="section-label">바로가기</h2>
-          <div class="shortcut-list">
-            <router-link v-for="s in shortcuts" :key="s.to" :to="s.to" class="shortcut">
-              <span class="shortcut-icon"><v-icon size="18" color="#333">{{ s.icon }}</v-icon></span>
-              <span class="shortcut-text">
-                <span class="shortcut-title">{{ s.title }}</span>
-                <span class="shortcut-desc">{{ s.desc }}</span>
+        <!-- 핵심 지표 -->
+        <section class="kpi-grid">
+          <router-link v-for="k in kpis" :key="k.label" :to="k.to" class="card kpi-card">
+            <span class="kpi-label">{{ k.label }}</span>
+            <span class="kpi-value">{{ k.value }}</span>
+            <span class="kpi-foot">
+              <span v-if="k.delta" class="kpi-delta" :class="k.delta.dir">
+                <v-icon size="14">{{ k.delta.dir === 'up' ? 'mdi-arrow-up' : k.delta.dir === 'down' ? 'mdi-arrow-down' : 'mdi-minus' }}</v-icon>{{ k.delta.text }}
               </span>
-              <v-icon size="16" class="shortcut-arrow">mdi-chevron-right</v-icon>
-            </router-link>
+              <span class="kpi-sub">{{ k.sub }}</span>
+            </span>
+          </router-link>
+        </section>
+
+        <!-- 매출 추이 + 배송 현황 -->
+        <section class="row-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">일별 매출</h2>
+                <p class="card-sub">결제 완료 주문 기준 · 최근 30일</p>
+              </div>
+              <div class="seg-toggle" role="group" aria-label="보기 방식">
+                <button :class="{ on: !showTable }" @click="showTable = false">차트</button>
+                <button :class="{ on: showTable }" @click="showTable = true">표</button>
+              </div>
+            </div>
+            <RevenueChart v-if="!showTable" :data="data.daily" />
+            <div v-else class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>날짜</th><th class="num">주문</th><th class="num">매출</th></tr></thead>
+                <tbody>
+                  <tr v-for="d in [...data.daily].reverse()" :key="d.date">
+                    <td>{{ d.date }}</td><td class="num">{{ d.orders }}건</td><td class="num">₩{{ fmt(d.revenue) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">배송 현황</h2>
+                <p class="card-sub">결제 완료 주문 전체</p>
+              </div>
+            </div>
+            <DonutChart :items="shippingItems" caption="결제 완료" />
+          </div>
+        </section>
+
+        <!-- 최근 주문 + 인기 상품 -->
+        <section class="row-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">최근 주문</h2>
+              <router-link to="/admin/orders" class="card-link">전체 보기<v-icon size="14">mdi-arrow-right</v-icon></router-link>
+            </div>
+            <p v-if="!data.recentOrders.length" class="empty-note">아직 주문이 없습니다.</p>
+            <div v-else class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th class="col-no">주문번호</th><th>고객</th><th>상태</th><th class="num">금액</th><th class="num">일시</th></tr></thead>
+                <tbody>
+                  <tr v-for="o in data.recentOrders" :key="o.order_no">
+                    <td class="mono col-no">{{ o.order_no }}</td>
+                    <td>{{ o.user_name || '비회원' }}</td>
+                    <td>
+                      <span class="status" :class="o.status">
+                        <v-icon size="12">{{ statusIcon[o.status] || 'mdi-circle-small' }}</v-icon>{{ statusText(o) }}
+                      </span>
+                    </td>
+                    <td class="num">₩{{ fmt(o.total) }}</td>
+                    <td class="num muted">{{ shortDate(o.created_at) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">인기 상품</h2>
+                <p class="card-sub">판매 수량 · 최근 30일</p>
+              </div>
+            </div>
+            <p v-if="!data.topProducts.length" class="empty-note">최근 30일 판매된 상품이 없습니다.</p>
+            <ol v-else class="top-list">
+              <li v-for="(p, i) in data.topProducts" :key="p.name">
+                <div class="top-row">
+                  <span class="top-rank">{{ i + 1 }}</span>
+                  <span class="top-name">{{ p.name }}</span>
+                  <span class="top-qty">{{ p.qty }}개</span>
+                </div>
+                <div class="top-track"><div class="top-bar" :style="{ width: (p.qty / data.topProducts[0].qty) * 100 + '%' }"></div></div>
+              </li>
+            </ol>
           </div>
         </section>
       </template>
@@ -48,33 +135,77 @@
 import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import AdminSidebar from '../../components/AdminSidebar.vue';
+import RevenueChart from '../../components/admin/RevenueChart.vue';
+import DonutChart from '../../components/admin/DonutChart.vue';
 import { useAuthStore } from '../../stores/auth';
 
 const authStore = useAuthStore();
 const username = computed(() => authStore.user?.username || '관리자');
 const todayLabel = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
 
-const kpis = [
-  { key: 'totalOrders', label: '주문', to: '/admin/orders' },
-  { key: 'totalUsers', label: '회원', to: '/admin/users' },
-  { key: 'totalProducts', label: '상품', to: '/admin/products' },
-  { key: 'totalInquiries', label: '문의', to: '/admin/inquiries' }
-];
-const shortcuts = [
-  { icon: 'mdi-hanger', title: '상품 관리', desc: '새 상품 등록, 가격·재고 수정', to: '/admin/products' },
-  { icon: 'mdi-ticket-percent-outline', title: '쿠폰 발급', desc: '할인 쿠폰 만들기와 발급 현황', to: '/admin/coupons' },
-  { icon: 'mdi-bank-outline', title: '계좌 설정', desc: '무통장 입금 계좌 정보 관리', to: '/admin/bank-settings' }
-];
-
-const stats = ref({});
+const data = ref(null);
 const loading = ref(true);
+const error = ref(false);
+const showTable = ref(false);
 
 const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
 
+// 직전 30일 대비 증감 — 직전 기간이 0이면 비교 불가로 표시
+function delta(cur, prev) {
+  if (!prev) return cur ? { dir: 'flat', text: '신규' } : null;
+  const pct = Math.round(((cur - prev) / prev) * 100);
+  return { dir: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat', text: `${Math.abs(pct)}%` };
+}
+
+const kpis = computed(() => {
+  const p = data.value.period;
+  const t = data.value.totals;
+  return [
+    { label: '매출', value: `₩${fmt(p.revenue)}`, delta: delta(p.revenue, p.revenuePrev), sub: `누적 ₩${fmt(t.revenue)}`, to: '/admin/orders' },
+    { label: '주문', value: `${fmt(p.orders)}건`, delta: delta(p.orders, p.ordersPrev), sub: '취소 제외', to: '/admin/orders' },
+    { label: '신규 회원', value: `${fmt(p.newUsers)}명`, delta: delta(p.newUsers, p.newUsersPrev), sub: `전체 ${fmt(t.users)}명`, to: '/admin/users' },
+    { label: '등록 상품', value: `${fmt(t.products)}개`, delta: null, sub: `재고 부족 ${data.value.todo.lowStock}개`, to: '/admin/products' }
+  ];
+});
+
+const todos = computed(() => {
+  const t = data.value.todo;
+  return [
+    { label: '입금 확인 대기', count: t.awaitingDeposit, icon: 'mdi-bank-transfer-in', to: '/admin/orders' },
+    { label: '배송 준비', count: t.toShip, icon: 'mdi-package-variant-closed', to: '/admin/orders' },
+    { label: '미확인 문의', count: t.unreadInquiries, icon: 'mdi-email-outline', to: '/admin/inquiries' },
+    { label: '재고 3개 이하', count: t.lowStock, icon: 'mdi-alert-circle-outline', to: '/admin/products' }
+  ];
+});
+
+const shippingItems = computed(() => {
+  const s = data.value.shipping;
+  return [
+    { label: '배송 준비', value: s.preparing, color: '#84b9f3' },
+    { label: '배송 중', value: s.shipping, color: '#338ced' },
+    { label: '배송 완료', value: s.delivered, color: '#1757ac' }
+  ];
+});
+
+const statusIcon = { pending: 'mdi-clock-outline', paid: 'mdi-check', cancelled: 'mdi-close' };
+const shippingText = { preparing: '배송 준비', shipping: '배송 중', delivered: '배송 완료' };
+function statusText(o) {
+  if (o.status === 'pending') return o.payment_method === 'bank_transfer' ? '입금 대기' : '결제 대기';
+  if (o.status === 'cancelled') return '취소';
+  return shippingText[o.shipping_status || 'preparing'] || '결제 완료';
+}
+function shortDate(d) {
+  const dt = new Date(d);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(dt.getMonth() + 1)}.${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+}
+
 onMounted(async () => {
   try {
-    const res = await axios.get('/api/admin/stats');
-    stats.value = res.data;
+    const res = await axios.get('/api/admin/dashboard');
+    data.value = res.data;
+  } catch {
+    error.value = true;
   } finally {
     loading.value = false;
   }
@@ -84,137 +215,215 @@ onMounted(async () => {
 <style scoped>
 .admin-page { min-height: 100vh; }
 .admin-container {
-  padding: 40px 24px;
-  max-width: 1080px;
+  padding: 36px 24px 56px;
+  max-width: 1240px;
 }
 
 /* 헤더 */
-.dash-head { margin-bottom: 32px; }
-.dash-date {
-  font-size: 13px;
-  color: #8a8a8a;
-  margin-bottom: 6px;
+.dash-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
 }
-.dash-title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #111;
-  letter-spacing: -0.4px;
+.dash-date { font-size: 13px; color: #8a8a8a; margin-bottom: 6px; }
+.dash-title { font-size: 24px; font-weight: 700; color: #111; letter-spacing: -0.4px; }
+.dash-range {
+  font-size: 12px;
+  color: #666;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 999px;
 }
+.dash-error { color: #666; font-size: 14px; padding: 48px 0; text-align: center; }
+
+/* 공통 카드 */
+.card {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.card-title { font-size: 15px; font-weight: 700; color: #191919; }
+.card-sub { font-size: 12px; color: #8a8a8a; margin-top: 3px; }
+.card-link {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+}
+.card-link:hover { color: #111; }
+.empty-note { font-size: 13px; color: #8a8a8a; padding: 28px 0; text-align: center; }
+
+/* 할 일 */
+.todo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #191919;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.todo:hover { border-color: #cfcfcf; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05); }
+.todo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #eaf2fd;
+  color: #1b64be;
+}
+.todo.empty .todo-icon { background: #f4f4f4; color: #9c9c9c; }
+.todo-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.todo-label { font-size: 12px; color: #666; word-break: keep-all; }
+.todo-count { font-size: 16px; font-weight: 700; }
+.todo.empty .todo-count { color: #9c9c9c; font-weight: 600; }
+.todo-arrow { color: #c4c4c4 !important; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.todo:hover .todo-arrow { color: #111 !important; transform: translateX(3px); }
 
 /* 핵심 지표 */
 .kpi-grid {
   display: grid;
-  grid-template-columns: 1.5fr repeat(4, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
-  margin-bottom: 40px;
+  margin-bottom: 12px;
 }
 .kpi-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 20px 20px 18px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
+  gap: 8px;
   text-decoration: none;
-  color: #111;
+  color: #191919;
   transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.kpi-card:hover {
-  border-color: #cfcfcf;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-}
-.kpi-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #8a8a8a;
-}
-.kpi-value {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-.kpi-revenue .kpi-value { font-size: 30px; }
-.kpi-foot {
-  display: flex;
+.kpi-card:hover { border-color: #cfcfcf; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05); }
+.kpi-label { font-size: 13px; font-weight: 600; color: #666; }
+.kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+.kpi-foot { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
+.kpi-delta {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: auto;
-  font-size: 12px;
-  color: #a5a5a5;
-  transition: color 0.2s;
-}
-.kpi-card:hover .kpi-foot { color: #111; }
-
-/* 바로가기 */
-.section-label {
-  font-size: 13px;
+  gap: 1px;
   font-weight: 600;
-  color: #8a8a8a;
+  padding: 1px 6px 1px 3px;
+  border-radius: 6px;
+}
+.kpi-delta.up { color: #006c10; background: #e8f5ea; }
+.kpi-delta.down { color: #b42c2d; background: #fcebeb; }
+.kpi-delta.flat { color: #666; background: #f2f2f2; }
+.kpi-sub { color: #8a8a8a; }
+
+/* 2단 행 */
+.row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
   margin-bottom: 12px;
 }
-.shortcut-list {
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.shortcut {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  text-decoration: none;
-  color: #111;
-  transition: background 0.2s;
-}
-.shortcut + .shortcut { border-top: 1px solid #f0f0f0; }
-.shortcut:hover { background: #fafafa; }
-.shortcut-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #f4f4f4;
-}
-.shortcut-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.shortcut-title {
-  font-size: 14px;
-  font-weight: 600;
-}
-.shortcut-desc {
-  font-size: 12px;
-  color: #8a8a8a;
-}
-.shortcut-arrow {
-  color: #c4c4c4 !important;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
-}
-.shortcut:hover .shortcut-arrow {
-  color: #111 !important;
-  transform: translateX(3px);
-}
 
-/* 태블릿·모바일 */
-@media (max-width: 900px) {
-  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .kpi-revenue { grid-column: 1 / -1; }
+/* 차트/표 토글 */
+.seg-toggle {
+  display: inline-flex;
+  padding: 2px;
+  background: #f2f2f2;
+  border-radius: 8px;
+}
+.seg-toggle button {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: #666;
+}
+.seg-toggle button.on { background: #fff; color: #191919; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+/* 표 */
+.table-scroll { overflow-x: auto; max-height: 240px; overflow-y: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a8a8a;
+  padding: 0 10px 10px;
+  border-bottom: 1px solid #ececec;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+.data-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #f3f3f3;
+  color: #191919;
+  white-space: nowrap;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table th:first-child, .data-table td:first-child { padding-left: 0; }
+.data-table th:last-child, .data-table td:last-child { padding-right: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.mono { font-variant-numeric: tabular-nums; color: #666 !important; font-size: 12px; }
+.muted { color: #8a8a8a !important; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: #f2f2f2;
+  color: #444;
+}
+.status.paid { background: #e8f5ea; color: #006c10; }
+.status.pending { background: #fff4dc; color: #8a5a00; }
+.status.cancelled { background: #fcebeb; color: #b42c2d; }
+
+/* 인기 상품 */
+.top-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.top-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 7px; }
+.top-rank { width: 16px; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+.top-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #191919; }
+.top-qty { font-weight: 600; font-variant-numeric: tabular-nums; }
+.top-track { height: 8px; margin-left: 26px; background: #eef4fd; border-radius: 999px; }
+.top-bar { height: 100%; background: #257de0; border-radius: 999px; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* 반응형 */
+@media (max-width: 1024px) {
+  .todo-grid, .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .row-2 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 768px) {
-  .admin-container { padding: 24px 16px; }
+  .admin-container { padding: 24px 16px 40px; }
   .dash-title { font-size: 20px; }
+  .dash-range { display: none; }
   .kpi-value { font-size: 22px; }
-  .kpi-revenue .kpi-value { font-size: 26px; }
+  .card { padding: 16px; }
+  .todo { padding: 12px; gap: 10px; }
+  .todo-arrow, .col-no { display: none; }
+  .data-table th:nth-child(2), .data-table td:nth-child(2) { padding-left: 0; }
 }
 </style>

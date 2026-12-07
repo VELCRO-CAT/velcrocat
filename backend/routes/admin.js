@@ -44,20 +44,88 @@ router.patch('/users/:id/role', superAdminMiddleware, async (req, res) => {
   res.json({ success: true });
 });
 
-router.get('/stats', adminMiddleware, async (req, res) => {
-  const [productCount, orderCount, userCount, revenueResult, inquiryCount] = await Promise.all([
-    db('products').count('id as count').first(),
-    db('orders').count('id as count').first(),
-    db('users').where('role', 'user').count('id as count').first(),
-    db('orders').where('status', 'paid').sum('total as total').first(),
-    db('inquiries').count('id as count').first()
+// 대시보드 집계 — 로컬 JSON DB와 Postgres 양쪽에서 돌도록 SQL 집계 대신 JS로 계산.
+// shortcut: 주문 전체를 메모리로 읽음. 주문이 수만 건을 넘으면 SQL GROUP BY로 바꿀 것.
+router.get('/dashboard', adminMiddleware, async (req, res) => {
+  const [orders, users, products, inquiries] = await Promise.all([
+    db('orders').select('order_no', 'user_name', 'items_json', 'total', 'status', 'shipping_status', 'payment_method', 'created_at'),
+    db('users').where('role', 'user').select('created_at'),
+    db('products').select('id', 'name', 'stock'),
+    db('inquiries').select('status')
   ]);
+
+  const DAY = 24 * 60 * 60 * 1000;
+  const KST = 9 * 60 * 60 * 1000;
+  const now = Date.now();
+  const ts = (d) => new Date(d).getTime();
+  const dayKey = (t) => new Date(t + KST).toISOString().slice(0, 10);
+  const inRange = (d, fromDaysAgo, toDaysAgo) => ts(d) > now - fromDaysAgo * DAY && ts(d) <= now - toDaysAgo * DAY;
+
+  const live = orders.filter((o) => o.status !== 'cancelled');
+  const paid = orders.filter((o) => o.status === 'paid');
+  const sum = (list) => list.reduce((a, o) => a + (Number(o.total) || 0), 0);
+
+  const daily = [];
+  const byDay = {};
+  for (let i = 29; i >= 0; i--) {
+    const row = { date: dayKey(now - i * DAY), revenue: 0, orders: 0 };
+    byDay[row.date] = row;
+    daily.push(row);
+  }
+  for (const o of live) {
+    const row = byDay[dayKey(ts(o.created_at))];
+    if (!row) continue;
+    row.orders += 1;
+    if (o.status === 'paid') row.revenue += Number(o.total) || 0;
+  }
+
+  const shipping = { preparing: 0, shipping: 0, delivered: 0 };
+  for (const o of paid) {
+    const s = o.shipping_status || 'preparing';
+    if (s in shipping) shipping[s] += 1;
+  }
+
+  const productName = Object.fromEntries(products.map((p) => [String(p.id), p.name]));
+  const top = {};
+  for (const o of paid.filter((o) => inRange(o.created_at, 30, 0))) {
+    let items = [];
+    try { items = JSON.parse(o.items_json || '[]'); } catch {}
+    for (const it of items) {
+      const qty = Number(it.quantity) || 0;
+      if (!qty) continue;
+      const key = String(it.id ?? it.name);
+      top[key] ??= { name: it.name || productName[key] || `상품 #${key}`, qty: 0 };
+      top[key].qty += qty;
+    }
+  }
+
   res.json({
-    totalProducts: productCount.count,
-    totalOrders: orderCount.count,
-    totalUsers: userCount.count,
-    totalRevenue: revenueResult.total || 0,
-    totalInquiries: inquiryCount.count
+    daily,
+    period: {
+      revenue: sum(paid.filter((o) => inRange(o.created_at, 30, 0))),
+      revenuePrev: sum(paid.filter((o) => inRange(o.created_at, 60, 30))),
+      orders: live.filter((o) => inRange(o.created_at, 30, 0)).length,
+      ordersPrev: live.filter((o) => inRange(o.created_at, 60, 30)).length,
+      newUsers: users.filter((u) => inRange(u.created_at, 30, 0)).length,
+      newUsersPrev: users.filter((u) => inRange(u.created_at, 60, 30)).length
+    },
+    totals: {
+      revenue: sum(paid),
+      users: users.length,
+      products: products.length
+    },
+    shipping,
+    todo: {
+      awaitingDeposit: orders.filter((o) => o.status === 'pending' && o.payment_method === 'bank_transfer').length,
+      toShip: shipping.preparing,
+      unreadInquiries: inquiries.filter((q) => q.status === 'unread').length,
+      lowStock: products.filter((p) => Number(p.stock) <= 3).length
+    },
+    topProducts: Object.values(top).sort((a, b) => b.qty - a.qty).slice(0, 5),
+    recentOrders: [...orders]
+      .sort((a, b) => ts(b.created_at) - ts(a.created_at))
+      .slice(0, 6)
+      .map(({ items_json, ...o }) => o)
   });
 });
 
