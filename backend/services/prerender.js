@@ -48,7 +48,7 @@ async function getProductMeta(id) {
   return { title, description, image, url, jsonLd };
 }
 
-const DEFAULT_DESC = '벨크로캣(VELCROCAT, VCAT) - 일본식 의류의 트렌드와 스타일링. 가디건, 니트, 풀오버 등 프리미엄 울 100% 의류';
+const DEFAULT_DESC = '벨크로캣(벨크로켓, VELCROCAT, VCAT) - 일본식 의류의 트렌드와 스타일링. 가디건, 니트, 풀오버 등 프리미엄 울 100% 의류';
 
 // 정적 페이지 메타 — frontend/src/router/index.js의 route meta.title/description과 맞춰둠
 const STATIC_PAGE_META = {
