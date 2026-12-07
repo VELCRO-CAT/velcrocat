@@ -19,9 +19,7 @@
         <div class="brand-nav-sub">
           <router-link to="/privacy" class="sub-link">{{ t('about.navPrivacy') }}</router-link>
           <router-link to="/terms" class="sub-link">{{ t('terms.pageTitle') }}</router-link>
-          <a href="https://www.instagram.com/" target="_blank" class="sub-social">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-          </a>
+          <a v-for="s in socialLinks" :key="s.label" :href="s.href" target="_blank" rel="noopener" class="sub-social" :title="s.label" :aria-label="s.label" v-html="s.icon"></a>
         </div>
         <div class="brand-nav-btns">
           <LanguageSwitcher class="brand-nav-lang" />
@@ -44,6 +42,13 @@
       <router-link to="/contact" @click="mobileMenuOpen = false">CONTACT</router-link>
       <router-link to="/products" class="mobile-menu-shop" @click="mobileMenuOpen = false">ONLINE SHOP</router-link>
       <LanguageSwitcher class="mobile-menu-lang" />
+      <div class="mobile-menu-social">
+        <a v-for="s in socialLinks" :key="s.label" :href="s.href" target="_blank" rel="noopener" :title="s.label" :aria-label="s.label" v-html="s.icon"></a>
+      </div>
+      <div class="mobile-menu-legal">
+        <router-link to="/privacy" @click="mobileMenuOpen = false">{{ t('about.navPrivacy') }}</router-link>
+        <router-link to="/terms" @click="mobileMenuOpen = false">{{ t('terms.pageTitle') }}</router-link>
+      </div>
     </nav>
 
     <!-- 히어로 (배경 이미지 — 울 소재/니트) -->
@@ -372,6 +377,11 @@ function getScrollTop() {
   return 0;
 }
 
+const socialLinks = [
+  { label: 'Instagram', href: 'https://www.instagram.com/', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>' },
+  { label: 'Naver Blog', href: 'https://blog.naver.com/velcrocat_1', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M9 6.5v11"/><circle cx="12" cy="14.5" r="3"/></svg>' },
+  { label: 'KakaoTalk', href: 'https://open.kakao.com/o/srBatVUi', icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.6 6.72L5.6 21.5l4.3-2.84c.68.11 1.38.16 2.1.16 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>' }
+];
 const valueKeywords = ['COMFORT', 'MINIMAL', 'MATERIAL', 'EVERYDAY'];
 const featureTitles = ['Japan Quality', 'Unisex Fit', 'Season-less', 'Sustainable'];
 const valuesFilled = ref(0);
@@ -1481,7 +1491,6 @@ onUnmounted(() => {
   }
   .brand-nav-logo img { height: 22px; }
   .brand-nav-name { font-size: 13px; letter-spacing: 1px; }
-  .brand-nav-right { display: none; }
   .pickup-grid { grid-template-columns: repeat(2, 1fr); }
   .instore-location { margin-bottom: 48px; }
   .instore-gallery { gap: 16px; }
@@ -1567,9 +1576,6 @@ onUnmounted(() => {
   margin-left: auto;
   z-index: 1001;
 }
-@media (max-width: 768px) {
-  .hamburger-btn { display: flex; }
-}
 .hamburger-btn span {
   display: block;
   width: 22px;
@@ -1651,7 +1657,38 @@ onUnmounted(() => {
   letter-spacing: 3px !important;
 }
 
-@media (max-width: 768px) {
+.mobile-menu-social {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 28px;
+}
+.mobile-menu .mobile-menu-social a {
+  display: flex;
+  padding: 0;
+  border: none;
+  color: #555;
+}
+.mobile-menu-social :deep(svg) { width: 20px; height: 20px; }
+.mobile-menu-legal {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.mobile-menu .mobile-menu-legal a {
+  padding: 0;
+  border: none;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #999;
+}
+
+/* 메뉴 항목이 한 줄에 다 안 들어가는 폭부터 햄버거 메뉴로 전환 */
+@media (max-width: 1300px) {
+  .brand-nav-right { display: none; }
+  .hamburger-btn { display: flex; }
   .mobile-menu-overlay { display: block; }
   .mobile-menu { display: flex; }
 }
