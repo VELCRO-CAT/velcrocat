@@ -165,21 +165,13 @@
           <img src="../image/osakamarketLOGO5.png" alt="Velcro Cat" class="features-gif" />
         </div>
         <div class="features-list">
-          <div class="feature-item">
-            <h3>Japan Quality</h3>
-            <p>{{ t('about.feature1') }}</p>
-          </div>
-          <div class="feature-item">
-            <h3>Unisex Fit</h3>
-            <p>{{ t('about.feature2') }}</p>
-          </div>
-          <div class="feature-item">
-            <h3>Season-less</h3>
-            <p>{{ t('about.feature3') }}</p>
-          </div>
-          <div class="feature-item">
-            <h3>Sustainable</h3>
-            <p>{{ t('about.feature4') }}</p>
+          <div class="feature-item" v-for="(title, i) in featureTitles" :key="title">
+            <span class="feature-num">0{{ i + 1 }}</span>
+            <div class="feature-body">
+              <h3>{{ title }}</h3>
+              <p>{{ t(`about.feature${i + 1}`) }}</p>
+            </div>
+            <span class="feature-line" aria-hidden="true"></span>
           </div>
         </div>
       </div>
@@ -381,6 +373,7 @@ function getScrollTop() {
 }
 
 const valueKeywords = ['COMFORT', 'MINIMAL', 'MATERIAL', 'EVERYDAY'];
+const featureTitles = ['Japan Quality', 'Unisex Fit', 'Season-less', 'Sustainable'];
 const valuesFilled = ref(0);
 
 // 가치 선언문: 문장 top이 화면 85% 지점에 닿으면 채우기 시작, bottom이 화면 중앙에 닿으면 전부 채움
@@ -1142,15 +1135,31 @@ onUnmounted(() => {
 }
 .features-list { flex: 1; }
 .feature-item {
+  position: relative;
+  display: flex;
+  gap: 28px;
   padding: 32px 0;
-  border-bottom: 1px solid #eee;
-  opacity: 0;
-  transform: translateX(20px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  cursor: default;
 }
-.feature-item.visible {
-  opacity: 1;
-  transform: translateX(0);
+.feature-num {
+  flex-shrink: 0;
+  min-width: 22px;
+  padding-top: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #c4c4c4;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature-body {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.feature-item h3,
+.feature-item p {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s;
 }
 .feature-item h3 {
   font-size: 18px;
@@ -1162,7 +1171,27 @@ onUnmounted(() => {
   font-size: 15px;
   line-height: 1.9;
   color: #707070;
+  transition-delay: 0.12s;
 }
+/* 구분선이 왼쪽에서 오른쪽으로 그려짐 */
+.feature-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #e6e6e6;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+}
+.feature-item.visible .feature-num { opacity: 1; }
+.feature-item.visible h3,
+.feature-item.visible p { opacity: 1; transform: translateY(0); }
+.feature-item.visible .feature-line { transform: scaleX(1); }
+.feature-item:hover .feature-num { color: #111; }
+.feature-item:hover .feature-body { transform: translateX(8px); }
+.feature-item:hover p { color: #333; }
 
 /* CTA */
 /* 세컨드 히어로 (video3.gif) */
@@ -1503,7 +1532,7 @@ onUnmounted(() => {
   }
   .feature-item h3 { font-size: 16px; }
   .feature-item p { font-size: 13px; }
-  .feature-item { padding: 24px 0; }
+  .feature-item { padding: 24px 0; gap: 16px; }
   .section-title {
     font-size: 26px;
   }
