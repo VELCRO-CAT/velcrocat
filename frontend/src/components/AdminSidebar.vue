@@ -3,13 +3,13 @@
     <div class="admin-nav-inner">
       <!-- 좌측: 로고 -->
       <router-link to="/admin" class="admin-nav-logo">
-        {{ adminUsername }}
+        VELCROCAT<span class="admin-nav-badge">Admin</span>
       </router-link>
 
       <!-- 중앙: 메뉴 (PC) -->
       <div class="admin-nav-menus" v-if="!isMobile">
         <router-link to="/admin" class="admin-nav-item" exact-active-class="active">
-          <v-icon size="16">mdi-view-dashboard</v-icon>
+          <v-icon size="16">mdi-view-dashboard-outline</v-icon>
           대시보드
         </router-link>
         <router-link to="/admin/products" class="admin-nav-item" active-class="active">
@@ -17,7 +17,7 @@
           상품 관리
         </router-link>
         <router-link to="/admin/orders" class="admin-nav-item" active-class="active">
-          <v-icon size="16">mdi-receipt</v-icon>
+          <v-icon size="16">mdi-receipt-text-outline</v-icon>
           주문 관리
         </router-link>
         <router-link to="/admin/coupons" class="admin-nav-item" active-class="active">
@@ -25,7 +25,7 @@
           쿠폰 관리
         </router-link>
         <router-link to="/admin/users" class="admin-nav-item" active-class="active">
-          <v-icon size="16">mdi-account-group</v-icon>
+          <v-icon size="16">mdi-account-group-outline</v-icon>
           회원 관리
         </router-link>
         <router-link to="/admin/inquiries" class="admin-nav-item" active-class="active">
@@ -59,7 +59,7 @@
     <transition name="slide-down">
       <div v-if="isMobile && mobileOpen" class="admin-mobile-menu">
         <router-link to="/admin" class="admin-mobile-item" exact-active-class="active" @click="mobileOpen = false">
-          <v-icon size="18">mdi-view-dashboard</v-icon>
+          <v-icon size="18">mdi-view-dashboard-outline</v-icon>
           대시보드
         </router-link>
         <router-link to="/admin/products" class="admin-mobile-item" active-class="active" @click="mobileOpen = false">
@@ -67,7 +67,7 @@
           상품 관리
         </router-link>
         <router-link to="/admin/orders" class="admin-mobile-item" active-class="active" @click="mobileOpen = false">
-          <v-icon size="18">mdi-receipt</v-icon>
+          <v-icon size="18">mdi-receipt-text-outline</v-icon>
           주문 관리
         </router-link>
         <router-link to="/admin/coupons" class="admin-mobile-item" active-class="active" @click="mobileOpen = false">
@@ -75,7 +75,7 @@
           쿠폰 관리
         </router-link>
         <router-link to="/admin/users" class="admin-mobile-item" active-class="active" @click="mobileOpen = false">
-          <v-icon size="18">mdi-account-group</v-icon>
+          <v-icon size="18">mdi-account-group-outline</v-icon>
           회원 관리
         </router-link>
         <router-link to="/admin/inquiries" class="admin-mobile-item" active-class="active" @click="mobileOpen = false">
@@ -96,11 +96,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { useAuthStore } from '../stores/auth';
+import { ref, onMounted, onUnmounted } from 'vue';
 
-const authStore = useAuthStore();
-const adminUsername = computed(() => authStore.user?.username || 'ADMIN');
 const mobileOpen = ref(false);
 const isMobile = ref(false);
 
@@ -140,12 +137,24 @@ onUnmounted(() => {
 
 /* 로고 */
 .admin-nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 4px;
+  letter-spacing: 3px;
   color: #111;
   text-decoration: none;
   flex-shrink: 0;
+}
+.admin-nav-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #777;
+  padding: 2px 7px;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
 }
 
 /* 메뉴 */
@@ -155,26 +164,33 @@ onUnmounted(() => {
   gap: 4px;
 }
 .admin-nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #777;
+  color: #8a8a8a;
   text-decoration: none;
-  border-radius: 6px;
-  transition: all 0.15s;
+  transition: color 0.2s;
   white-space: nowrap;
 }
-.admin-nav-item:hover {
-  color: #111;
-  background: #f5f5f5;
+.admin-nav-item:hover { color: #111; }
+.admin-nav-item.active { color: #111; }
+/* 현재 페이지: 메뉴바 하단 경계선에 붙는 밑줄 */
+.admin-nav-item::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -12px;
+  height: 2px;
+  background: #111;
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.admin-nav-item.active {
-  color: #111;
-  background: #f0f0f0;
-}
+.admin-nav-item.active::after { transform: scaleX(1); }
 
 /* 우측 */
 .admin-nav-right {
