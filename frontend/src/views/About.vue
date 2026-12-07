@@ -135,7 +135,7 @@
     <section id="concept" class="section story" ref="storyRef">
       <div class="story-layout">
         <div class="story-visual">
-          <img src="../image/video3.gif" alt="Velcro Cat Lookbook" class="story-gif" />
+          <img src="/story-osaka-cat.jpg" alt="Cat sitting in an Osaka alley" class="story-gif" loading="lazy" />
         </div>
         <div class="story-text">
           <h2 class="section-title" v-html="t('about.storyTitle')"></h2>
@@ -147,27 +147,15 @@
 
     <!-- 브랜드 가치 -->
     <section class="section values">
-      <div class="values-header">
-        <h2 class="section-title" v-html="t('about.valuesTitle')"></h2>
-      </div>
-      <div class="values-grid">
-        <div class="value-card">
-          <h3>Comfort First</h3>
-          <p>{{ t('about.value1') }}</p>
-        </div>
-        <div class="value-card">
-          <h3>Minimal Design</h3>
-          <p>{{ t('about.value2') }}</p>
-        </div>
-        <div class="value-card">
-          <h3>Quality Material</h3>
-          <p>{{ t('about.value3') }}</p>
-        </div>
-        <div class="value-card">
-          <h3>Everyday Style</h3>
-          <p>{{ t('about.value4') }}</p>
-        </div>
-      </div>
+      <p class="values-label">OUR VALUES</p>
+      <h2 class="values-manifesto">
+        <span
+          v-for="(kw, i) in valueKeywords"
+          :key="kw"
+          class="values-phrase"
+          :class="{ filled: valuesFilled > i }"
+        >{{ t(`about.value${i + 1}`) }}<sup class="values-kw">{{ kw }}</sup> </span>
+      </h2>
     </section>
 
     <!-- 특징 섹션 -->
@@ -392,6 +380,19 @@ function getScrollTop() {
   return 0;
 }
 
+const valueKeywords = ['COMFORT', 'MINIMAL', 'MATERIAL', 'EVERYDAY'];
+const valuesFilled = ref(0);
+
+// 가치 선언문: 문장 top이 화면 85% 지점에 닿으면 채우기 시작, bottom이 화면 중앙에 닿으면 전부 채움
+function updateValuesFill() {
+  const el = document.querySelector('.values-manifesto');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  const progress = (vh * 0.85 - r.top) / (vh * 0.35 + r.height);
+  valuesFilled.value = Math.max(0, Math.min(valueKeywords.length, Math.ceil(progress * valueKeywords.length)));
+}
+
 // 스크롤 시 네비바 배경 + 글씨 색 전환
 let lastScrollTop = 0;
 function handleScroll() {
@@ -400,6 +401,7 @@ function handleScroll() {
   if (!nav || !page) return;
   const scrollTop = getScrollTop();
   updateMusicVolume(scrollTop);
+  updateValuesFill();
   // 아래로 스크롤하면 숨기고, 위로 스크롤하거나 최상단이면 다시 보여줌
   if (scrollTop > lastScrollTop && scrollTop > 160) {
     nav.classList.add('nav-hidden');
@@ -485,7 +487,7 @@ onMounted(() => {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-  document.querySelectorAll('.about-page .section, .about-page .value-card, .about-page .feature-item, .about-page .instore-location').forEach(el => {
+  document.querySelectorAll('.about-page .section, .about-page .feature-item, .about-page .instore-location').forEach(el => {
     observer.observe(el);
   });
 });
@@ -1062,7 +1064,7 @@ onUnmounted(() => {
 .story-gif {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   transform: scale(1.15);
   transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1079,49 +1081,35 @@ onUnmounted(() => {
 }
 
 /* 브랜드 가치 */
-.values-header {
-  text-align: center;
-  margin-bottom: 56px;
-}
-.values-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0;
-  border-top: 1px solid #e0e0e0;
-  border-left: 1px solid #e0e0e0;
-}
-.value-card {
-  padding: 40px 32px;
-  border-right: 1px solid #e0e0e0;
-  border-bottom: 1px solid #e0e0e0;
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.5s ease, transform 0.5s ease, background 0.2s;
-}
-.value-card.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.value-card:hover {
-  background: #fafafa;
-}
-.value-number {
-  font-size: 36px;
-  font-weight: 900;
-  color: #e0e0e0;
-  margin-bottom: 16px;
-  letter-spacing: 2px;
-}
-.value-card h3 {
-  font-size: 18px;
+.values { padding-top: 140px; padding-bottom: 140px; }
+.values-label {
+  font-size: 12px;
   font-weight: 700;
-  margin-bottom: 12px;
-  letter-spacing: 1px;
+  letter-spacing: 4px;
+  color: #999;
+  margin-bottom: 36px;
 }
-.value-card p {
-  font-size: 15px;
-  line-height: 1.8;
-  color: #707070;
+.values-manifesto {
+  max-width: 960px;
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.55;
+  letter-spacing: -0.5px;
+  word-break: keep-all;
+}
+.values-phrase {
+  color: #c8c8c8;
+  transition: color 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.values-phrase.filled { color: #111; }
+.values-kw {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-left: 6px;
+  vertical-align: super;
+  color: inherit;
+  opacity: 0.6;
 }
 
 /* 특징 */
@@ -1506,9 +1494,10 @@ onUnmounted(() => {
   }
   .story-desc { font-size: 16px; }
   .section { padding: 60px 16px; }
-  .values-grid {
-    grid-template-columns: 1fr;
-  }
+  .values { padding-top: 80px; padding-bottom: 80px; }
+  .values-label { margin-bottom: 20px; }
+  .values-manifesto { font-size: 24px; line-height: 1.6; }
+  .values-kw { font-size: 9px; letter-spacing: 1px; margin-left: 4px; }
   .features-layout {
     flex-direction: column;
     gap: 40px;
