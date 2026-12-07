@@ -1,63 +1,87 @@
 <template>
   <AdminSidebar />
 
-  <v-main class="bg-grey-lighten-4 admin-page">
-    <v-container class="admin-container" style="max-width:1000px">
-      <h1 class="page-title">주문 관리</h1>
-      <p class="page-sub mb-5">
-        총 {{ orders.length }}건의 주문 · 결제완료 {{ orderCounts.paid }}건 · 입금대기 {{ orderCounts.pending }}건<span v-if="searchQuery"> · 검색결과 {{ filteredOrders.length }}건</span><span v-if="totalPages > 1"> · {{ currentPage }}/{{ totalPages }}페이지</span>
-      </p>
+  <v-main class="bg-grey-lighten-4 admin-page a-page">
+    <v-container class="a-wrap">
+      <header class="a-head">
+        <div>
+          <p class="a-eyebrow">ORDERS</p>
+          <h1 class="a-title">주문 관리</h1>
+          <p class="a-sub">총 {{ orders.length }}건 · 매출 ₩{{ paidTotal.toLocaleString() }} (결제 완료 기준)</p>
+        </div>
+      </header>
 
-      <v-text-field
-        v-model="searchQuery"
-        placeholder="주문번호 또는 고객명으로 검색"
-        variant="outlined"
-        density="compact"
-        clearable
-        hide-details
-        prepend-inner-icon="mdi-magnify"
-        class="mb-4"
-      />
+      <section class="a-stats">
+        <button
+          v-for="f in FILTERS"
+          :key="f.key"
+          class="a-stat"
+          :class="[`tone-${f.tone}`, { on: statusFilter === f.key }]"
+          @click="statusFilter = f.key"
+        >
+          <span class="a-stat-label">{{ f.label }}</span>
+          <span class="a-stat-value">{{ filterCounts[f.key] }}<small>건</small></span>
+        </button>
+      </section>
+
+      <div class="a-toolbar">
+        <label class="a-search">
+          <v-icon size="18">mdi-magnify</v-icon>
+          <input v-model="searchQuery" placeholder="주문번호 또는 고객명으로 검색" />
+          <button v-if="searchQuery" class="a-icon-btn" style="width:24px;height:24px" @click="searchQuery = ''" aria-label="검색어 지우기"><v-icon size="16">mdi-close</v-icon></button>
+        </label>
+        <span class="a-count">{{ filteredOrders.length }}건<span v-if="totalPages > 1"> · {{ currentPage }}/{{ totalPages }}</span></span>
+      </div>
 
       <v-progress-circular v-if="loading" indeterminate color="grey-darken-3" class="d-block mx-auto my-12" />
 
-      <div v-else-if="!orders.length" class="text-center py-12 text-grey">
-        <v-icon size="48">mdi-receipt</v-icon>
-        <p class="mt-3">아직 주문이 없습니다</p>
+      <div v-else-if="!filteredOrders.length" class="a-empty">
+        <v-icon size="40">mdi-receipt-text-outline</v-icon>
+        <p>{{ orders.length ? '조건에 맞는 주문이 없습니다' : '아직 주문이 없습니다' }}</p>
       </div>
 
-      <div v-else class="order-list">
-        <div v-for="order in pagedOrders" :key="order.id" class="order-card" :class="{ 'order-card-pending': order.status === 'pending' }">
+      <div v-else class="a-list">
+        <div
+          v-for="(order, idx) in pagedOrders"
+          :key="order.id"
+          class="a-card order-card a-rise"
+          :class="[`tone-${STATE[orderKey(order)].tone}`, { 'order-card-pending': order.status === 'pending' }]"
+          :style="{ '--i': idx }"
+        >
           <div class="order-top">
-            <div>
+            <div class="order-id">
               <span class="order-no">{{ order.order_no }}</span>
               <span class="order-date">{{ formatDate(order.created_at) }}</span>
             </div>
-            <span class="status-badge" :class="`status-${order.status}`">{{ statusLabel(order.status) }}</span>
+            <span class="a-badge">
+              <v-icon size="13">{{ STATE[orderKey(order)].icon }}</v-icon>{{ stateLabel(order) }}
+            </span>
           </div>
           <div class="order-body">
-            <div class="order-info-row">
-              <span class="order-label">고객명</span>
-              <span class="order-value">{{ order.user_name }}</span>
-            </div>
-            <div class="order-info-row">
-              <span class="order-label">결제금액</span>
-              <span class="order-value order-price">₩{{ Number(order.total).toLocaleString() }}</span>
-            </div>
-            <div class="order-info-row">
-              <span class="order-label">결제수단</span>
-              <span class="order-value">{{ methodLabel(order.payment_method) }}</span>
-            </div>
-            <div v-if="order.coupon_code" class="order-info-row">
-              <span class="order-label">적용 쿠폰</span>
-              <span class="order-value">{{ order.coupon_code }} (-₩{{ Number(order.discount_amount || 0).toLocaleString() }})</span>
-            </div>
-            <div v-if="order.payment_method === 'bank_transfer'" class="order-info-row">
-              <span class="order-label">입금자명</span>
-              <span class="order-value">
-                {{ order.depositor_name || '-' }}
-                <v-chip v-if="order.deposit_notified_at" color="blue" size="x-small" variant="tonal" class="ml-2">고객 입금완료 알림</v-chip>
-              </span>
+            <div class="order-grid">
+              <div class="order-cell">
+                <span class="order-label">고객</span>
+                <span class="order-value">{{ order.user_name }}</span>
+              </div>
+              <div class="order-cell">
+                <span class="order-label">결제금액</span>
+                <span class="order-value order-price">₩{{ Number(order.total).toLocaleString() }}</span>
+              </div>
+              <div class="order-cell">
+                <span class="order-label">결제수단</span>
+                <span class="order-value">{{ methodLabel(order.payment_method) }}</span>
+              </div>
+              <div v-if="order.payment_method === 'bank_transfer'" class="order-cell">
+                <span class="order-label">입금자명</span>
+                <span class="order-value">
+                  {{ order.depositor_name || '-' }}
+                  <span v-if="order.deposit_notified_at" class="a-badge tone-blue notify-badge"><v-icon size="12">mdi-bell-ring-outline</v-icon>입금 알림</span>
+                </span>
+              </div>
+              <div v-if="order.coupon_code" class="order-cell">
+                <span class="order-label">적용 쿠폰</span>
+                <span class="order-value">{{ order.coupon_code }} <span class="order-discount">-₩{{ Number(order.discount_amount || 0).toLocaleString() }}</span></span>
+              </div>
             </div>
 
             <button class="order-detail-toggle" @click="toggleExpand(order.id)">
@@ -97,20 +121,17 @@
           </div>
           <div class="order-bottom">
             <div class="order-bottom-left">
-              <span class="order-label">배송 상태</span>
-
               <button
                 v-if="order.status === 'pending'"
-                class="deposit-confirm-btn"
+                class="a-btn a-btn-primary"
                 @click="confirmDeposit(order)"
-              >입금확인</button>
+              ><v-icon size="15">mdi-check</v-icon>입금 확인</button>
 
-              <div v-else-if="order.status === 'paid'" class="shipping-status-group">
+              <div v-else-if="order.status === 'paid'" class="a-seg" role="group" aria-label="배송 상태">
                 <button
                   v-for="s in SHIPPING_STEPS"
                   :key="s.value"
-                  class="shipping-status-btn"
-                  :class="{ active: order.shipping_status === s.value }"
+                  :class="{ on: (order.shipping_status || 'preparing') === s.value }"
                   @click="updateShippingStatus(order, s.value)"
                 >{{ s.title }}</button>
               </div>
@@ -120,30 +141,30 @@
 
             <div class="order-bottom-right">
               <template v-if="isEditing(order.id)">
-                <button v-if="order.status !== 'cancelled'" class="cancel-order-btn" @click="cancelOrder(order)">주문 취소</button>
-                <button class="edit-toggle-btn" @click="toggleEdit(order.id)">닫기</button>
+                <button v-if="order.status !== 'cancelled'" class="a-btn a-btn-danger" @click="cancelOrder(order)">주문 취소</button>
+                <button class="a-btn" @click="toggleEdit(order.id)">닫기</button>
               </template>
-              <button v-else class="edit-toggle-btn" @click="toggleEdit(order.id)">수정</button>
-              <button class="delete-btn" @click="deleteOrder(order)">
-                <v-icon size="16">mdi-delete-outline</v-icon>
+              <button v-else class="a-btn" @click="toggleEdit(order.id)">수정</button>
+              <button class="a-icon-btn" @click="deleteOrder(order)" aria-label="주문 삭제">
+                <v-icon size="18">mdi-delete-outline</v-icon>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      <div v-if="totalPages > 1" class="pagination">
-        <button class="page-nav-btn" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+      <nav v-if="totalPages > 1" class="a-pager">
+        <button :disabled="currentPage === 1" @click="goToPage(currentPage - 1)" aria-label="이전 페이지">
           <v-icon size="16">mdi-chevron-left</v-icon>
         </button>
         <template v-for="(p, i) in pageNumbers" :key="i">
-          <span v-if="p === '...'" class="page-ellipsis">…</span>
-          <button v-else class="page-num-btn" :class="{ active: p === currentPage }" @click="goToPage(p)">{{ p }}</button>
+          <span v-if="p === '...'">…</span>
+          <button v-else :class="{ on: p === currentPage }" @click="goToPage(p)">{{ p }}</button>
         </template>
-        <button class="page-nav-btn" :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
+        <button :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)" aria-label="다음 페이지">
           <v-icon size="16">mdi-chevron-right</v-icon>
         </button>
-      </div>
+      </nav>
     </v-container>
   </v-main>
 </template>
@@ -153,18 +174,54 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
 import AdminSidebar from '../../components/AdminSidebar.vue';
+import '../../assets/admin-ui.css';
 
 const route = useRoute();
 const orders = ref([]);
 const loading = ref(true);
 const expandedIds = ref(new Set());
 const searchQuery = ref('');
+const statusFilter = ref('all');
+
+// 결제 상태 + 배송 상태를 하나의 진행 단계로 합침 (배송 상태 미지정 결제건은 배송 준비로 봄)
+function orderKey(o) {
+  if (o.status === 'pending' || o.status === 'cancelled') return o.status;
+  return o.shipping_status || 'preparing';
+}
+const STATE = {
+  pending: { tone: 'amber', icon: 'mdi-clock-outline' },
+  preparing: { tone: 'blue', icon: 'mdi-package-variant-closed' },
+  shipping: { tone: 'violet', icon: 'mdi-truck-fast-outline' },
+  delivered: { tone: 'green', icon: 'mdi-check' },
+  cancelled: { tone: 'red', icon: 'mdi-close' }
+};
+const FILTERS = [
+  { key: 'all', label: '전체', tone: 'gray' },
+  { key: 'pending', label: '입금 대기', tone: 'amber' },
+  { key: 'preparing', label: '배송 준비', tone: 'blue' },
+  { key: 'shipping', label: '배송 중', tone: 'violet' },
+  { key: 'delivered', label: '배송 완료', tone: 'green' },
+  { key: 'cancelled', label: '취소', tone: 'red' }
+];
+function stateLabel(o) {
+  const k = orderKey(o);
+  if (k === 'pending') return o.payment_method === 'bank_transfer' ? '입금 대기' : '결제 대기';
+  return FILTERS.find(f => f.key === k).label;
+}
+const filterCounts = computed(() => {
+  const c = Object.fromEntries(FILTERS.map(f => [f.key, 0]));
+  orders.value.forEach(o => { c.all++; c[orderKey(o)]++; });
+  return c;
+});
+const paidTotal = computed(() =>
+  orders.value.filter(o => o.status === 'paid').reduce((a, o) => a + Number(o.total || 0), 0)
+);
 
 const filteredOrders = computed(() => {
   const q = searchQuery.value.trim().toLowerCase();
-  if (!q) return orders.value;
   return orders.value.filter(o =>
-    o.order_no?.toLowerCase().includes(q) || o.user_name?.toLowerCase().includes(q)
+    (statusFilter.value === 'all' || orderKey(o) === statusFilter.value) &&
+    (!q || o.order_no?.toLowerCase().includes(q) || o.user_name?.toLowerCase().includes(q))
   );
 });
 
@@ -175,7 +232,7 @@ const pagedOrders = computed(() => {
   const start = (currentPage.value - 1) * PAGE_SIZE;
   return filteredOrders.value.slice(start, start + PAGE_SIZE);
 });
-watch(searchQuery, () => { currentPage.value = 1; });
+watch([searchQuery, statusFilter], () => { currentPage.value = 1; });
 const pageNumbers = computed(() => {
   const total = totalPages.value;
   const cur = currentPage.value;
@@ -210,9 +267,9 @@ function isExpanded(id) {
 }
 
 const SHIPPING_STEPS = [
-  { title: '배송준비중', value: 'preparing' },
-  { title: '배송중', value: 'shipping' },
-  { title: '배송완료', value: 'delivered' }
+  { title: '배송 준비', value: 'preparing' },
+  { title: '배송 중', value: 'shipping' },
+  { title: '배송 완료', value: 'delivered' }
 ];
 
 const editingIds = ref(new Set());
@@ -225,11 +282,6 @@ function toggleEdit(id) {
 function isEditing(id) {
   return editingIds.value.has(id);
 }
-
-const orderCounts = computed(() => ({
-  paid: orders.value.filter(o => o.status === 'paid').length,
-  pending: orders.value.filter(o => o.status === 'pending').length
-}));
 
 onMounted(async () => {
   const res = await axios.get('/api/admin/orders');
@@ -270,9 +322,6 @@ async function deleteOrder(order) {
   orders.value = orders.value.filter(o => o.id !== order.id);
 }
 
-function statusLabel(s) {
-  return { pending:'입금대기', paid:'결제완료', cancelled:'취소됨' }[s] || s;
-}
 function methodLabel(m) {
   return { card:'카드결제', kakaopay:'카카오페이', naverpay:'네이버페이', tosspay:'토스페이', mpc:'카드결제', bank_transfer:'무통장입금' }[m] || m || '-';
 }
@@ -283,114 +332,46 @@ function formatDate(dt) {
 </script>
 
 <style scoped>
-.page-title { font-size: 20px; font-weight: 800; color: #111; }
-.page-sub { font-size: 12px; color: #999; margin-top: 2px; }
+.order-card { overflow: hidden; transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.order-card:hover { border-color: #d6d6d6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04); }
+/* 입금 대기 주문 — 대시보드 '입금 확인 대기'와 같은 앰버 톤으로 한눈에 구분 */
+.order-card-pending { border-color: #ecd09a; }
+.order-card-pending:hover { border-color: #ddb466; }
+.order-card-pending .order-top { background: #fff6e2; border-bottom-color: #f5e3bd; }
 
-.order-list { display: flex; flex-direction: column; gap: 10px; }
-
-.order-card {
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-/* 입금대기 주문 카드 — 전체를 네이비로 채워서 한눈에 구분되게 */
-.order-card-pending {
-  background: #16233f;
-  border-color: #16233f;
-}
-.order-card-pending .order-top,
-.order-card-pending .order-bottom {
-  background: #1c2d4f;
-  border-color: rgba(255, 255, 255, 0.12);
-}
-.order-card-pending .order-no,
-.order-card-pending .order-value,
-.order-card-pending .order-price,
-.order-card-pending .order-item-name,
-.order-card-pending .order-item-price,
-.order-card-pending .order-cancelled-note {
-  color: #fff;
-}
-.order-card-pending .order-date,
-.order-card-pending .order-label,
-.order-card-pending .order-item-opts,
-.order-card-pending .order-shipping-detail,
-.order-card-pending .order-section-label {
-  color: rgba(255, 255, 255, 0.6);
-}
-.order-card-pending .order-detail-toggle { color: rgba(255, 255, 255, 0.75); }
-.order-card-pending .order-detail-toggle:hover { color: #fff; }
-.order-card-pending .order-detail,
-.order-card-pending .order-shipping-detail {
-  border-top-color: rgba(255, 255, 255, 0.15);
-}
-.order-card-pending .order-item-thumb { border-color: rgba(255, 255, 255, 0.2); }
-.order-card-pending .status-badge.status-pending { background: #fff; color: #16233f; }
-.order-card-pending .deposit-confirm-btn { background: transparent; border-color: #fff; color: #fff; }
-.order-card-pending .deposit-confirm-btn:hover { background: #fff; color: #16233f; }
-.order-card-pending .edit-toggle-btn,
-.order-card-pending .delete-btn {
-  background: transparent;
-  border-color: rgba(255, 255, 255, 0.3);
-  color: rgba(255, 255, 255, 0.75);
-}
-.order-card-pending .edit-toggle-btn:hover { border-color: #fff; color: #fff; }
-.order-card-pending .delete-btn:hover { border-color: #ff8a8a; color: #ff8a8a; }
 .order-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 16px;
-  border-bottom: 1px solid #f0f0f0;
-  background: #fafafa;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f2f2f2;
 }
-.order-no {
-  font-size: 12px;
-  font-weight: 700;
-  color: #111;
-  margin-right: 8px;
+.order-id { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.order-no { font-size: 13px; font-weight: 700; color: #111; font-variant-numeric: tabular-nums; }
+.order-date { font-size: 12px; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+
+.order-body { padding: 16px 20px 12px; }
+.order-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
 }
-.order-date {
-  font-size: 11px;
-  color: #999;
-}
-.order-body {
-  padding: 12px 16px;
-}
-.order-info-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-}
-.order-label {
-  font-size: 12px;
-  color: #888;
-}
-.order-value {
-  font-size: 13px;
-  font-weight: 600;
-  color: #333;
-}
-.order-price {
-  font-weight: 800;
-  color: #111;
-}
+.order-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.order-label { font-size: 11.5px; color: #8a8a8a; }
+.order-value { font-size: 13.5px; font-weight: 600; color: #191919; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.order-price { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.order-discount { font-size: 12px; font-weight: 600; color: #b42c2d; }
+.notify-badge { font-size: 11px; padding: 2px 6px; }
 
 .order-detail-toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 8px;
-  padding: 8px 0 0;
-  border-top: 1px dashed #eee;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 0;
   background: none;
-  border-left: none;
-  border-right: none;
-  border-bottom: none;
+  border: none;
   font-size: 12px;
   font-weight: 600;
   color: #666;
@@ -399,190 +380,63 @@ function formatDate(dt) {
 .order-detail-toggle:hover { color: #111; }
 
 .order-detail {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f0f0f0;
+  margin-top: 12px;
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.order-item-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+.order-item-row { display: flex; align-items: center; gap: 12px; }
 .order-item-thumb {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   object-fit: cover;
-  border: 1px solid #eee;
-  border-radius: 4px;
+  border: 1px solid #ececec;
+  border-radius: 8px;
   flex-shrink: 0;
+  background: #fff;
 }
-.order-item-thumb-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fafafa;
-}
+.order-item-thumb-empty { display: flex; align-items: center; justify-content: center; }
 .order-item-meta { flex: 1; min-width: 0; }
 .order-item-name {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  color: #222;
+  color: #191919;
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.order-item-opts {
-  font-size: 11px;
-  color: #999;
-  margin: 2px 0 0;
-}
-.order-item-price {
-  font-size: 12px;
-  font-weight: 700;
-  color: #333;
-  white-space: nowrap;
-}
+.order-item-opts { font-size: 11.5px; color: #8a8a8a; margin: 2px 0 0; }
+.order-item-price { font-size: 13px; font-weight: 700; color: #191919; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .order-shipping-detail {
   display: flex;
   align-items: flex-start;
   gap: 2px;
-  margin-top: 2px;
   padding-top: 10px;
-  border-top: 1px dashed #eee;
-  font-size: 11.5px;
-  color: #777;
+  border-top: 1px solid #ececec;
+  font-size: 12px;
+  color: #666;
   line-height: 1.6;
 }
+
 .order-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  border-top: 1px solid #f0f0f0;
-  background: #fafafa;
-}
-.order-bottom-left {
-  display: flex;
-  align-items: center;
   gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid #f2f2f2;
 }
-.order-bottom-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.delete-btn {
-  background: none;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 6px 8px;
-  cursor: pointer;
-  color: #999;
-  transition: all 0.15s;
-}
-.delete-btn:hover {
-  color: #e53e3e;
-  border-color: #e53e3e;
-}
-
-/* 상태 배지 */
-.status-badge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 2px;
-  letter-spacing: 0.02em;
-}
-.status-badge.status-paid { background: #111; color: #fff; }
-.status-badge.status-pending { background: #16233f; color: #fff; }
-.status-badge.status-cancelled { background: #fce4ec; color: #c62828; }
-
-/* 배송 상태 3단 버튼 */
-.shipping-status-group { display: flex; gap: 6px; }
-.shipping-status-btn {
-  border: 1px solid #ddd;
-  background: #fff;
-  color: #777;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.shipping-status-btn:hover { border-color: #111; color: #111; }
-.shipping-status-btn.active { background: #111; border-color: #111; color: #fff; }
-
-/* 입금확인 버튼 */
-.deposit-confirm-btn {
-  border: 1px solid #111;
-  background: #fff;
-  color: #111;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.deposit-confirm-btn:hover { background: #111; color: #fff; }
-
-.order-cancelled-note { font-size: 12.5px; color: #c62828; font-weight: 600; }
-
-/* 수정/취소 버튼 */
-.edit-toggle-btn,
-.cancel-order-btn {
-  border: 1px solid #ddd;
-  background: #fff;
-  color: #666;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.edit-toggle-btn:hover { border-color: #111; color: #111; }
-.cancel-order-btn { border-color: #f0b4b4; color: #c62828; }
-.cancel-order-btn:hover { background: #c62828; border-color: #c62828; color: #fff; }
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin-top: 24px;
-}
-.page-nav-btn,
-.page-num-btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #fff;
-  color: #555;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.page-nav-btn:hover:not(:disabled),
-.page-num-btn:hover { border-color: #111; color: #111; }
-.page-nav-btn:disabled { opacity: 0.35; cursor: default; }
-.page-num-btn.active { background: #111; border-color: #111; color: #fff; }
-.page-ellipsis { color: #bbb; font-size: 12px; padding: 0 2px; }
+.order-bottom-left, .order-bottom-right { display: flex; align-items: center; gap: 6px; }
+.order-cancelled-note { font-size: 12.5px; color: #b42c2d; font-weight: 600; }
 
 @media (max-width: 768px) {
-  .admin-page { padding-top: 52px !important; }
-  .admin-container { padding: 16px !important; }
-  .page-title { font-size: 17px; }
+  .order-top, .order-body, .order-bottom { padding-left: 16px; padding-right: 16px; }
+  .order-grid { grid-template-columns: repeat(2, 1fr); }
+  .order-bottom { flex-wrap: wrap; }
+  .a-seg button { padding: 0 9px; }
 }
 </style>

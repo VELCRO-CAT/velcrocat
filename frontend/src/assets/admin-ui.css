@@ -1,0 +1,123 @@
+/* 관리자 목록 페이지 공통 UI (대시보드와 같은 디자인 언어) — 클래스는 a- 접두사로 격리 */
+.a-page { min-height: 100vh; }
+.a-wrap { padding: 36px 24px 56px !important; max-width: 1080px !important; }
+
+.a-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.a-eyebrow { font-size: 12px; color: #8a8a8a; margin-bottom: 6px; letter-spacing: 0.2px; }
+.a-title { font-size: 24px; font-weight: 700; color: #111; letter-spacing: -0.4px; }
+.a-sub { font-size: 13px; color: #8a8a8a; margin-top: 4px; }
+
+/* 톤: 대시보드 할 일 카드와 같은 색 */
+.tone-gray { --tone-bg: #f2f2f2; --tone-fg: #555; }
+.tone-blue { --tone-bg: #eaf2fd; --tone-fg: #1b64be; }
+.tone-amber { --tone-bg: #fff4dc; --tone-fg: #8a5a00; }
+.tone-violet { --tone-bg: #f1ecfd; --tone-fg: #6b3fc4; }
+.tone-green { --tone-bg: #e8f5ea; --tone-fg: #006c10; }
+.tone-red { --tone-bg: #fcebeb; --tone-fg: #b42c2d; }
+
+/* 상태 요약 겸 필터 탭 */
+.a-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.a-stat {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  padding: 14px 16px; background: #fff; border: 1px solid #e8e8e8; border-radius: 12px;
+  text-align: left; cursor: pointer; color: #191919;
+  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.a-stat:hover { border-color: #cfcfcf; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05); }
+.a-stat.on { border-color: var(--tone-fg); box-shadow: inset 0 0 0 1px var(--tone-fg); }
+.a-stat-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #666; }
+.a-stat-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tone-fg); }
+.a-stat-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+.a-stat-value small { font-size: 13px; font-weight: 600; color: #8a8a8a; margin-left: 2px; }
+
+/* 검색/툴바 */
+.a-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.a-search {
+  flex: 1; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+  background: #fff; border: 1px solid #e8e8e8; border-radius: 10px; color: #8a8a8a;
+  transition: border-color 0.2s;
+}
+.a-search:focus-within { border-color: #111; color: #111; }
+.a-search input { flex: 1; border: none; outline: none; font-size: 13px; color: #191919; background: transparent; min-width: 0; }
+.a-count { font-size: 12px; color: #8a8a8a; white-space: nowrap; }
+
+/* 카드 */
+.a-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; min-width: 0; }
+.a-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+.a-card-title { font-size: 15px; font-weight: 700; color: #191919; }
+.a-card-sub { font-size: 12px; color: #8a8a8a; margin-top: 2px; }
+.a-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* 목록 등장 — 살짝 떠오르며 순차 등장 */
+.a-rise { animation: aRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes aRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .a-rise { animation: none; } }
+
+/* 배지 */
+.a-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+  background: var(--tone-bg, #f2f2f2); color: var(--tone-fg, #555);
+}
+
+/* 버튼 */
+.a-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 12px;
+  border: 1px solid #e0e0e0; border-radius: 8px; background: #fff; color: #444;
+  font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.a-btn:hover { border-color: #111; color: #111; }
+.a-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.a-btn-primary { background: #111; border-color: #111; color: #fff; }
+.a-btn-primary:hover { background: #333; border-color: #333; color: #fff; }
+.a-btn-danger { color: #b42c2d; border-color: #f0c9c9; }
+.a-btn-danger:hover { background: #b42c2d; border-color: #b42c2d; color: #fff; }
+.a-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: #9c9c9c; cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.a-icon-btn:hover { color: #b42c2d; background: #fcebeb; }
+
+/* 세그먼트 컨트롤 */
+.a-seg { display: inline-flex; padding: 3px; background: #f2f2f2; border-radius: 9px; gap: 2px; }
+.a-seg button {
+  height: 28px; padding: 0 12px; border: none; border-radius: 7px; background: transparent;
+  font-size: 12px; color: #666; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.a-seg button:hover { color: #111; }
+.a-seg button.on { background: #fff; color: #191919; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+
+/* 아바타 */
+.a-avatar {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: 50%; font-size: 13px; font-weight: 700;
+  background: var(--tone-bg, #f2f2f2); color: var(--tone-fg, #555);
+}
+
+/* 빈 상태 */
+.a-empty { padding: 56px 16px; text-align: center; color: #8a8a8a; font-size: 13px; background: #fff; border: 1px dashed #e0e0e0; border-radius: 12px; }
+.a-empty .v-icon { color: #c4c4c4; margin-bottom: 8px; }
+
+/* 페이지네이션 */
+.a-pager { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 24px; }
+.a-pager button {
+  min-width: 32px; height: 32px; padding: 0 8px; display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 8px; background: transparent; color: #666;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+  transition: background 0.2s, color 0.2s;
+}
+.a-pager button:hover:not(:disabled) { background: #fff; color: #111; }
+.a-pager button:disabled { opacity: 0.3; cursor: default; }
+.a-pager button.on { background: #111; color: #fff; }
+.a-pager span { color: #bbb; font-size: 12px; padding: 0 2px; }
+
+@media (max-width: 768px) {
+  .a-wrap { padding: 24px 16px 40px !important; }
+  .a-title { font-size: 20px; }
+  .a-stats { grid-template-columns: repeat(2, 1fr); }
+  .a-stat { padding: 12px 14px; }
+  .a-stat-value { font-size: 19px; }
+}

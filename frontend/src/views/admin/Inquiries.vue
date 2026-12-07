@@ -1,61 +1,100 @@
 <template>
   <AdminSidebar />
 
-  <v-main class="bg-grey-lighten-4 admin-page">
-    <v-container class="admin-container" style="max-width:1000px">
-      <h1 class="page-title">문의 관리</h1>
-      <p class="page-sub mb-5">고객 문의 목록</p>
+  <v-main class="bg-grey-lighten-4 admin-page a-page">
+    <v-container class="a-wrap">
+      <header class="a-head">
+        <div>
+          <p class="a-eyebrow">INQUIRIES</p>
+          <h1 class="a-title">문의 관리</h1>
+          <p class="a-sub">고객이 남긴 문의를 확인하고 처리합니다</p>
+        </div>
+      </header>
 
-      <v-progress-circular v-if="loading" indeterminate color="grey-darken-3" />
+      <section class="a-stats">
+        <button
+          v-for="f in FILTERS"
+          :key="f.key"
+          class="a-stat"
+          :class="[`tone-${f.tone}`, { on: filter === f.key }]"
+          @click="filter = f.key"
+        >
+          <span class="a-stat-label">{{ f.label }}</span>
+          <span class="a-stat-value">{{ counts[f.key] }}<small>건</small></span>
+        </button>
+      </section>
 
-      <div v-else-if="!inquiries.length" class="text-center py-12 text-grey">
-        <v-icon size="48">mdi-email-outline</v-icon>
-        <p class="mt-3">아직 접수된 문의가 없습니다</p>
+      <v-progress-circular v-if="loading" indeterminate color="grey-darken-3" class="d-block mx-auto my-12" />
+
+      <div v-else-if="!filtered.length" class="a-empty">
+        <v-icon size="40">mdi-email-outline</v-icon>
+        <p>{{ inquiries.length ? '해당하는 문의가 없습니다' : '아직 접수된 문의가 없습니다' }}</p>
       </div>
 
-      <div v-else>
-        <v-card
-          v-for="item in inquiries"
+      <div v-else class="a-list">
+        <article
+          v-for="(item, idx) in filtered"
           :key="item.id"
-          variant="outlined"
-          class="mb-3 pa-4"
-          :class="{ 'unread-card': item.status === 'unread' }"
+          class="a-card inq-card a-rise"
+          :class="{ unread: item.status === 'unread' }"
+          :style="{ '--i': Math.min(idx, 12) }"
         >
           <div class="inq-top">
-            <div class="inq-chips">
-              <v-chip :color="item.status === 'unread' ? 'orange' : 'grey'" size="x-small" variant="tonal">
-                {{ item.status === 'unread' ? '미확인' : '확인' }}
-              </v-chip>
-              <v-chip v-if="item.inquiry_type" size="x-small" variant="tonal" color="blue-grey">{{ item.inquiry_type }}</v-chip>
+            <span class="a-avatar" :class="item.status === 'unread' ? 'tone-violet' : 'tone-gray'">{{ initial(item.name) }}</span>
+            <div class="inq-who">
+              <div class="inq-name">
+                {{ item.name }}
+                <span class="a-badge" :class="item.status === 'unread' ? 'tone-violet' : 'tone-gray'">
+                  {{ item.status === 'unread' ? '미확인' : '확인' }}
+                </span>
+                <span v-if="item.inquiry_type" class="a-badge tone-blue">{{ item.inquiry_type }}</span>
+              </div>
+              <div class="inq-contact">
+                <span>{{ item.email }}</span>
+                <span v-if="item.phone">{{ item.phone }}</span>
+                <span v-if="item.order_number">주문 {{ item.order_number }}</span>
+              </div>
             </div>
-            <div class="inq-actions">
-              <v-btn v-if="item.status === 'unread'" size="x-small" variant="outlined" @click="markRead(item)">읽음</v-btn>
-              <button class="inq-delete-btn" @click="deleteInquiry(item)">
-                <v-icon size="16">mdi-delete-outline</v-icon>
-              </button>
-            </div>
+            <span class="inq-date">{{ formatDate(item.created_at) }}</span>
           </div>
-          <div class="inq-meta">
-            <span class="inq-name">{{ item.name }}</span>
-            <span class="inq-contact">{{ item.email }}</span>
-            <span v-if="item.phone" class="inq-contact">{{ item.phone }}</span>
-            <span v-if="item.order_number" class="inq-contact">주문: {{ item.order_number }}</span>
-          </div>
+
           <p class="inq-message">{{ item.message }}</p>
-          <p class="inq-date">{{ formatDate(item.created_at) }}</p>
-        </v-card>
+
+          <div class="inq-actions">
+            <a class="a-btn" :href="`mailto:${item.email}`"><v-icon size="15">mdi-reply-outline</v-icon>메일로 답장</a>
+            <button v-if="item.status === 'unread'" class="a-btn a-btn-primary" @click="markRead(item)"><v-icon size="15">mdi-check</v-icon>확인 처리</button>
+            <button class="a-icon-btn" @click="deleteInquiry(item)" aria-label="문의 삭제">
+              <v-icon size="18">mdi-delete-outline</v-icon>
+            </button>
+          </div>
+        </article>
       </div>
     </v-container>
   </v-main>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import AdminSidebar from '../../components/AdminSidebar.vue';
+import '../../assets/admin-ui.css';
 
 const inquiries = ref([]);
 const loading = ref(true);
+const filter = ref('all');
+
+const FILTERS = [
+  { key: 'all', label: '전체', tone: 'gray' },
+  { key: 'unread', label: '미확인', tone: 'violet' },
+  { key: 'read', label: '확인 완료', tone: 'green' }
+];
+const counts = computed(() => {
+  const unread = inquiries.value.filter(i => i.status === 'unread').length;
+  return { all: inquiries.value.length, unread, read: inquiries.value.length - unread };
+});
+const filtered = computed(() => inquiries.value.filter(i =>
+  filter.value === 'all' || (filter.value === 'unread') === (i.status === 'unread')
+));
 
 onMounted(async () => {
   const res = await axios.get('/api/admin/inquiries');
@@ -74,6 +113,8 @@ async function deleteInquiry(item) {
   inquiries.value = inquiries.value.filter(i => i.id !== item.id);
 }
 
+const initial = (name) => (name || '?').trim().charAt(0).toUpperCase();
+
 function formatDate(d) {
   if (!d) return '';
   return new Date(d).toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -81,49 +122,34 @@ function formatDate(d) {
 </script>
 
 <style scoped>
-.page-title { font-size: 20px; font-weight: 800; color: #111; }
-.page-sub { font-size: 12px; color: #999; margin-top: 2px; }
-.unread-card { border-left: 3px solid #f59e0b !important; background: #fffbf0; }
+.inq-card { padding: 18px 20px; transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+.inq-card:hover { border-color: #d6d6d6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04); }
+.inq-card.unread { box-shadow: inset 3px 0 0 #6b3fc4; }
+.inq-card.unread:hover { box-shadow: inset 3px 0 0 #6b3fc4, 0 4px 14px rgba(0, 0, 0, 0.04); }
 
-.inq-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.inq-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.inq-meta {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.inq-name { font-size: 13px; font-weight: 700; color: #111; }
-.inq-contact { font-size: 11px; color: #888; }
+.inq-top { display: flex; align-items: flex-start; gap: 12px; }
+.inq-who { flex: 1; min-width: 0; }
+.inq-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; font-weight: 700; color: #191919; }
+.inq-contact { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: 12px; color: #8a8a8a; }
+.inq-date { font-size: 12px; color: #8a8a8a; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 .inq-message {
-  font-size: 13px;
+  margin: 14px 0 0 48px;
+  padding: 14px 16px;
+  background: #fafafa;
+  border-radius: 10px;
+  font-size: 13.5px;
   color: #333;
   white-space: pre-wrap;
-  line-height: 1.6;
-  margin-bottom: 8px;
+  line-height: 1.7;
 }
-.inq-date { font-size: 11px; color: #aaa; }
-.inq-actions { display: flex; align-items: center; gap: 8px; }
-.inq-delete-btn {
-  background: none;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  padding: 4px 6px;
-  cursor: pointer;
-  color: #999;
-  transition: all 0.15s;
-}
-.inq-delete-btn:hover { color: #e53e3e; border-color: #e53e3e; }
+.inq-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 12px; }
+.inq-actions a { text-decoration: none; }
 
 @media (max-width: 768px) {
-  .admin-page { padding-top: 52px !important; }
-  .admin-container { padding: 16px !important; }
-  .page-title { font-size: 17px; }
+  .inq-card { padding: 16px; }
+  .inq-top { flex-wrap: wrap; }
+  .inq-date { width: 100%; padding-left: 48px; }
+  .inq-message { margin-left: 0; }
 }
 </style>

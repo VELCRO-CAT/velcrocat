@@ -1,71 +1,98 @@
 <template>
   <AdminSidebar />
 
-  <v-main class="bg-grey-lighten-4 admin-page">
-    <v-container class="admin-container" style="max-width:1000px">
-      <h1 class="page-title">회원 관리</h1>
-      <p class="page-sub mb-2">
-        가입된 회원 목록 ({{ users.length }}명)<span v-if="totalPages > 1"> · {{ currentPage }}/{{ totalPages }}페이지</span>
-      </p>
-      <div v-if="users.length" class="signup-summary mb-5">
-        <span class="signup-count"><i class="dot badge-kakao" />카카오 {{ typeCounts.kakao }}명</span>
-        <span class="signup-count"><i class="dot badge-naver" />네이버 {{ typeCounts.naver }}명</span>
-        <span class="signup-count"><i class="dot badge-normal" />일반 {{ typeCounts.normal }}명</span>
+  <v-main class="bg-grey-lighten-4 admin-page a-page">
+    <v-container class="a-wrap">
+      <header class="a-head">
+        <div>
+          <p class="a-eyebrow">MEMBERS</p>
+          <h1 class="a-title">회원 관리</h1>
+          <p class="a-sub">가입 회원 {{ users.length }}명 · 이번 달 신규 {{ newThisMonth }}명</p>
+        </div>
+      </header>
+
+      <section class="a-stats">
+        <button
+          v-for="f in FILTERS"
+          :key="f.key"
+          class="a-stat"
+          :class="[`tone-${f.tone}`, { on: typeFilter === f.key }]"
+          @click="typeFilter = f.key"
+        >
+          <span class="a-stat-label">{{ f.label }}</span>
+          <span class="a-stat-value">{{ f.key === 'all' ? users.length : typeCounts[f.key] }}<small>명</small></span>
+        </button>
+      </section>
+
+      <div class="a-toolbar">
+        <label class="a-search">
+          <v-icon size="18">mdi-magnify</v-icon>
+          <input v-model="searchQuery" placeholder="이름 또는 이메일로 검색" />
+          <button v-if="searchQuery" class="a-icon-btn" style="width:24px;height:24px" @click="searchQuery = ''" aria-label="검색어 지우기"><v-icon size="16">mdi-close</v-icon></button>
+        </label>
+        <span class="a-count">{{ sortedUsers.length }}명<span v-if="totalPages > 1"> · {{ currentPage }}/{{ totalPages }}</span></span>
       </div>
 
       <v-progress-circular v-if="loading" indeterminate color="grey-darken-3" class="d-block mx-auto my-12" />
 
-      <div v-else-if="!users.length" class="text-center py-12 text-grey">
-        <v-icon size="48">mdi-account-group</v-icon>
-        <p class="mt-3">가입된 회원이 없습니다</p>
+      <div v-else-if="!sortedUsers.length" class="a-empty">
+        <v-icon size="40">mdi-account-group-outline</v-icon>
+        <p>{{ users.length ? '조건에 맞는 회원이 없습니다' : '가입된 회원이 없습니다' }}</p>
       </div>
 
-      <div v-else class="user-list">
-        <div v-for="user in pagedUsers" :key="user.id" class="user-card">
-          <div class="user-avatar">
-            <v-icon size="20" color="#999">mdi-account</v-icon>
-          </div>
-          <div class="user-info">
-            <div class="user-name">
-              {{ user.name }}
-              <span class="signup-badge" :class="signupType(user).cls">{{ signupType(user).label }}</span>
-              <span v-if="user.role === 'admin'" class="signup-badge badge-admin">관리자</span>
+      <div v-else class="a-card user-table">
+        <div class="user-row user-row-head">
+          <span>회원</span>
+          <span>가입 방식</span>
+          <span>가입일</span>
+          <span></span>
+        </div>
+        <div
+          v-for="(user, idx) in pagedUsers"
+          :key="user.id"
+          class="user-row a-rise"
+          :style="{ '--i': idx }"
+        >
+          <div class="user-main">
+            <span class="a-avatar" :class="`tone-${typeKey(user)}`">{{ initial(user.name) }}</span>
+            <div class="user-info">
+              <div class="user-name">
+                {{ user.name }}
+                <span v-if="user.role === 'admin'" class="a-badge admin-badge">관리자</span>
+              </div>
+              <div class="user-email">{{ user.email }}</div>
             </div>
-            <div class="user-email">{{ user.email }}</div>
           </div>
+          <div><span class="a-badge" :class="`tone-${typeKey(user)}`">{{ signupType(user).label }}</span></div>
           <div class="user-date">{{ formatDate(user.created_at) }}</div>
-          <v-btn
-            v-if="isSuperAdmin"
-            size="small"
-            variant="outlined"
-            :color="user.role === 'admin' ? 'error' : 'grey-darken-3'"
-            class="ml-3"
-            :loading="roleUpdating === user.id"
-            @click="toggleAdminRole(user)"
-          >{{ user.role === 'admin' ? '관리자 해제' : '관리자 지정' }}</v-btn>
-          <v-btn
-            size="small"
-            variant="outlined"
-            color="grey-darken-3"
-            class="ml-3"
-            prepend-icon="mdi-email-outline"
-            @click="openMailDialog(user)"
-          >메일 보내기</v-btn>
+          <div class="user-actions">
+            <v-btn
+              v-if="isSuperAdmin"
+              size="small"
+              variant="text"
+              :color="user.role === 'admin' ? 'error' : 'grey-darken-2'"
+              :loading="roleUpdating === user.id"
+              @click="toggleAdminRole(user)"
+            >{{ user.role === 'admin' ? '관리자 해제' : '관리자 지정' }}</v-btn>
+            <button class="a-btn" @click="openMailDialog(user)">
+              <v-icon size="15">mdi-email-outline</v-icon>메일
+            </button>
+          </div>
         </div>
       </div>
 
-      <div v-if="totalPages > 1" class="pagination">
-        <button class="page-nav-btn" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+      <nav v-if="totalPages > 1" class="a-pager">
+        <button :disabled="currentPage === 1" @click="goToPage(currentPage - 1)" aria-label="이전 페이지">
           <v-icon size="16">mdi-chevron-left</v-icon>
         </button>
         <template v-for="(p, i) in pageNumbers" :key="i">
-          <span v-if="p === '...'" class="page-ellipsis">…</span>
-          <button v-else class="page-num-btn" :class="{ active: p === currentPage }" @click="goToPage(p)">{{ p }}</button>
+          <span v-if="p === '...'">…</span>
+          <button v-else :class="{ on: p === currentPage }" @click="goToPage(p)">{{ p }}</button>
         </template>
-        <button class="page-nav-btn" :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)">
+        <button :disabled="currentPage === totalPages" @click="goToPage(currentPage + 1)" aria-label="다음 페이지">
           <v-icon size="16">mdi-chevron-right</v-icon>
         </button>
-      </div>
+      </nav>
     </v-container>
   </v-main>
 
@@ -172,6 +199,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import axios from 'axios';
 import AdminSidebar from '../../components/AdminSidebar.vue';
 import { useAuthStore } from '../../stores/auth';
+import '../../assets/admin-ui.css';
 
 const authStore = useAuthStore();
 const isSuperAdmin = computed(() => authStore.user?.email === 'osakamarket0316@osakamarket.kr');
@@ -202,18 +230,38 @@ function typeKey(user) {
 }
 const TYPE_ORDER = { kakao: 0, naver: 1, normal: 2 };
 
+const FILTERS = [
+  { key: 'all', label: '전체', tone: 'gray' },
+  { key: 'kakao', label: '카카오', tone: 'kakao' },
+  { key: 'naver', label: '네이버', tone: 'naver' },
+  { key: 'normal', label: '일반', tone: 'normal' }
+];
+const typeFilter = ref('all');
+const searchQuery = ref('');
+const initial = (name) => (name || '?').trim().charAt(0).toUpperCase();
+const newThisMonth = computed(() => {
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' });
+  const ym = fmt.format(new Date());
+  return users.value.filter(u => u.created_at && fmt.format(new Date(u.created_at)) === ym).length;
+});
+
 const PAGE_SIZE = 10;
 const currentPage = ref(1);
 // 가입 방식별로 묶어서 보여줌 (카카오 → 네이버 → 일반), 묶음 내 순서는 유지
-const sortedUsers = computed(() =>
-  [...users.value].sort((a, b) => TYPE_ORDER[typeKey(a)] - TYPE_ORDER[typeKey(b)])
-);
+const sortedUsers = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  return users.value
+    .filter(u => (typeFilter.value === 'all' || typeKey(u) === typeFilter.value) &&
+      (!q || u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q)))
+    .sort((a, b) => TYPE_ORDER[typeKey(a)] - TYPE_ORDER[typeKey(b)]);
+});
+watch([typeFilter, searchQuery], () => { currentPage.value = 1; });
 const typeCounts = computed(() => {
   const c = { kakao: 0, naver: 0, normal: 0 };
   users.value.forEach(u => { c[typeKey(u)]++; });
   return c;
 });
-const totalPages = computed(() => Math.max(1, Math.ceil(users.value.length / PAGE_SIZE)));
+const totalPages = computed(() => Math.max(1, Math.ceil(sortedUsers.value.length / PAGE_SIZE)));
 const pagedUsers = computed(() => {
   const start = (currentPage.value - 1) * PAGE_SIZE;
   return sortedUsers.value.slice(start, start + PAGE_SIZE);
@@ -233,7 +281,7 @@ const pageNumbers = computed(() => {
   }
   return result;
 });
-watch(() => users.value.length, () => {
+watch(() => sortedUsers.value.length, () => {
   if (currentPage.value > totalPages.value) currentPage.value = totalPages.value;
 });
 function goToPage(p) {
@@ -362,112 +410,41 @@ async function sendMail() {
 </script>
 
 <style scoped>
-.page-title { font-size: 20px; font-weight: 800; color: #111; }
-.page-sub { font-size: 12px; color: #999; margin-top: 2px; }
+.tone-kakao { --tone-bg: #fff6b8; --tone-fg: #6b5a00; }
+.tone-naver { --tone-bg: #e3f7eb; --tone-fg: #03803c; }
+.tone-normal { --tone-bg: #f2f2f2; --tone-fg: #555; }
+.a-stat.tone-kakao .a-stat-label::before { background: #fee500; }
+.a-stat.tone-naver .a-stat-label::before { background: #03c75a; }
+.a-stat.tone-normal .a-stat-label::before { background: #bdbdbd; }
 
-.user-list { display: flex; flex-direction: column; gap: 8px; }
-
-.signup-summary { display: flex; gap: 16px; }
-.signup-count {
-  display: flex;
+.user-table { overflow: hidden; }
+.user-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px 110px 200px;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f2f2f2;
+  transition: background 0.2s;
 }
-.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.dot.badge-kakao { background: #fee500; }
-.dot.badge-naver { background: #03c75a; }
-.dot.badge-normal { background: #ccc; }
-
-.user-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-.user-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.user-info { flex: 1; min-width: 0; }
-.user-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: #111;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.signup-badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-.signup-badge.badge-kakao { background: #fee500; color: #3c1e1e; }
-.signup-badge.badge-naver { background: #03c75a; color: #fff; }
-.signup-badge.badge-normal { background: #f0f0f0; color: #888; }
-.signup-badge.badge-admin { background: #111; color: #fff; }
-.user-email {
-  font-size: 12px;
-  color: #888;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.user-date {
-  font-size: 11px;
-  color: #aaa;
-  flex-shrink: 0;
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin-top: 24px;
-}
-.page-nav-btn,
-.page-num-btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  background: #fff;
-  color: #555;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.page-nav-btn:hover:not(:disabled),
-.page-num-btn:hover { border-color: #111; color: #111; }
-.page-nav-btn:disabled { opacity: 0.35; cursor: default; }
-.page-num-btn.active { background: #111; border-color: #111; color: #fff; }
-.page-ellipsis { color: #bbb; font-size: 12px; padding: 0 2px; }
+.user-row:last-child { border-bottom: none; }
+.user-row:not(.user-row-head):hover { background: #fafafa; }
+.user-row-head { padding-top: 12px; padding-bottom: 12px; font-size: 12px; font-weight: 500; color: #8a8a8a; background: #fcfcfc; }
+.user-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-info { min-width: 0; }
+.user-name { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: #191919; }
+.admin-badge { background: #111; color: #fff; }
+.user-email { font-size: 12px; color: #8a8a8a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-date { font-size: 12.5px; color: #666; font-variant-numeric: tabular-nums; }
+.user-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
 @media (max-width: 768px) {
-  .admin-page { padding-top: 52px !important; }
-  .admin-container { padding: 16px !important; }
-  .page-title { font-size: 17px; }
-  .user-card { flex-wrap: wrap; }
-  .user-date { order: 3; margin-left: 54px; }
+  .user-row-head { display: none; }
+  .user-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px; }
+  .user-main { grid-column: 1 / -1; }
+  .user-row > div:nth-child(2) { padding-left: 48px; display: flex; align-items: center; gap: 8px; }
+  .user-date { text-align: right; }
+  .user-actions { grid-column: 1 / -1; padding-left: 48px; justify-content: flex-start; }
 }
 
 /* 메일 블록 에디터 (상품 상세설명 에디터와 동일 패턴) */

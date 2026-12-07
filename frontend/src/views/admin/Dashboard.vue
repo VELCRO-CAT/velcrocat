@@ -17,7 +17,7 @@
       <template v-else>
         <!-- 오늘 처리할 일 -->
         <section class="todo-grid">
-          <router-link v-for="t in todos" :key="t.label" :to="t.to" class="todo" :class="{ empty: !t.count }">
+          <router-link v-for="t in todos" :key="t.label" :to="t.to" class="todo" :class="[`tone-${t.tone}`, { empty: !t.count }]">
             <span class="todo-icon"><v-icon size="18">{{ t.icon }}</v-icon></span>
             <span class="todo-text">
               <span class="todo-label">{{ t.label }}</span>
@@ -171,10 +171,10 @@ const kpis = computed(() => {
 const todos = computed(() => {
   const t = data.value.todo;
   return [
-    { label: '입금 확인 대기', count: t.awaitingDeposit, icon: 'mdi-bank-transfer-in', to: '/admin/orders' },
-    { label: '배송 준비', count: t.toShip, icon: 'mdi-package-variant-closed', to: '/admin/orders' },
-    { label: '미확인 문의', count: t.unreadInquiries, icon: 'mdi-email-outline', to: '/admin/inquiries' },
-    { label: '재고 3개 이하', count: t.lowStock, icon: 'mdi-alert-circle-outline', to: '/admin/products' }
+    { label: '입금 확인 대기', count: t.awaitingDeposit, icon: 'mdi-bank-transfer-in', to: '/admin/orders', tone: 'amber' },
+    { label: '배송 준비', count: t.toShip, icon: 'mdi-package-variant-closed', to: '/admin/orders', tone: 'blue' },
+    { label: '미확인 문의', count: t.unreadInquiries, icon: 'mdi-email-outline', to: '/admin/inquiries', tone: 'violet' },
+    { label: '재고 3개 이하', count: t.lowStock, icon: 'mdi-alert-circle-outline', to: '/admin/products', tone: 'red' }
   ];
 });
 
@@ -294,9 +294,15 @@ onMounted(async () => {
   height: 34px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: #eaf2fd;
-  color: #1b64be;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
 }
+.todo { --tone-bg: #eaf2fd; --tone-fg: #1b64be; }
+.todo.tone-amber { --tone-bg: #fff4dc; --tone-fg: #8a5a00; }
+.todo.tone-violet { --tone-bg: #f1ecfd; --tone-fg: #6b3fc4; }
+.todo.tone-red { --tone-bg: #fcebeb; --tone-fg: #b42c2d; }
+.todo:not(.empty) { box-shadow: inset 3px 0 0 var(--tone-fg); }
+.todo:not(.empty):hover { box-shadow: inset 3px 0 0 var(--tone-fg), 0 4px 14px rgba(0, 0, 0, 0.05); }
 .todo.empty .todo-icon { background: #f4f4f4; color: #9c9c9c; }
 .todo-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .todo-label { font-size: 12px; color: #666; word-break: keep-all; }
