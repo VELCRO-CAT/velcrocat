@@ -41,6 +41,18 @@ document.documentElement.setAttribute('lang', i18n.global.locale.value);
 import { useAuthStore } from './stores/auth';
 useAuthStore(pinia).initAuth();
 
+// 방문 기록: 탭당 한 번만 보냄 (하루 1명 집계는 서버가 다시 거름). 관리자 페이지·관리자 계정은 제외.
+if (!location.pathname.startsWith('/admin') && !useAuthStore(pinia).isAdmin && !sessionStorage.getItem('vcat_visit')) {
+  sessionStorage.setItem('vcat_visit', '1');
+  const q = new URLSearchParams(location.search);
+  fetch('/api/track', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: JSON.stringify({ path: location.pathname, referrer: document.referrer, from: q.get('from') || q.get('utm_source') || '' })
+  }).catch(() => {});
+}
+
 // 관리자 페이지 접근: 브라우저 콘솔에서 velcrocat() 입력
 window.velcrocat = function () {
   sessionStorage.setItem('__osaka_admin_access', '1');

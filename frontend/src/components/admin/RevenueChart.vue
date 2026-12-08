@@ -26,8 +26,8 @@
       :class="{ 'rc-tip-left': pts[hover].x > width * 0.7 }"
     >
       <div class="rc-tip-date">{{ fullDate(data[hover].date) }}</div>
-      <div class="rc-tip-row"><span class="rc-key"></span>매출 <b>₩{{ won(data[hover].revenue) }}</b></div>
-      <div class="rc-tip-sub">주문 {{ data[hover].orders }}건</div>
+      <div class="rc-tip-row"><span class="rc-key"></span>{{ label }} <b>{{ fmtValue(data[hover][valueKey]) }}</b></div>
+      <div v-if="subKey" class="rc-tip-sub">{{ subLabel }} {{ data[hover][subKey] }}{{ subUnit }}</div>
     </div>
   </div>
 </template>
@@ -35,7 +35,17 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
-const props = defineProps({ data: { type: Array, required: true } });
+// 기본값은 일별 매출. 방문자 등 다른 일별 지표도 같은 차트로 그림.
+const props = defineProps({
+  data: { type: Array, required: true },
+  valueKey: { type: String, default: 'revenue' },
+  label: { type: String, default: '매출' },
+  money: { type: Boolean, default: true },
+  unit: { type: String, default: '' },
+  subKey: { type: String, default: 'orders' },
+  subLabel: { type: String, default: '주문' },
+  subUnit: { type: String, default: '건' }
+});
 
 const H = 240;
 const PAD_L = 52;
@@ -54,6 +64,7 @@ onMounted(() => {
 onUnmounted(() => ro?.disconnect());
 
 const won = (n) => Number(n || 0).toLocaleString('ko-KR');
+const fmtValue = (n) => (props.money ? `₩${won(n)}` : `${won(n)}${props.unit}`);
 const compact = new Intl.NumberFormat('ko-KR', { notation: 'compact', maximumFractionDigits: 1 });
 const fullDate = (d) => {
   const [, m, day] = d.split('-');
@@ -63,19 +74,21 @@ const fullDate = (d) => {
 // 최대값과 그 절반이 깔끔한 숫자로 떨어지도록 올림 (플롯 높이를 최대한 씀)
 const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 function niceMax(v) {
-  if (v <= 0) return 100000;
+  if (v <= 0) return props.money ? 100000 : 10;
+  if (!props.money && v < 10) return Math.max(2, Math.ceil(v / 2) * 2); // 사람 수는 눈금이 정수로 떨어지게
   const exp = 10 ** Math.floor(Math.log10(v));
-  return NICE.find((f) => f * exp >= v) * exp;
+  // 사람 수는 절반 눈금도 정수가 되도록 단계를 제한
+  return (props.money ? NICE : [1, 2, 4, 5, 6, 8, 10]).find((f) => f * exp >= v) * exp;
 }
 
 const plotW = computed(() => Math.max(0, width.value - PAD_L - PAD_R));
 const baseY = H - PAD_B;
-const yMax = computed(() => niceMax(Math.max(...props.data.map((d) => d.revenue))));
+const yMax = computed(() => niceMax(Math.max(...props.data.map((d) => d[props.valueKey]))));
 const pts = computed(() => {
   const n = props.data.length;
   return props.data.map((d, i) => ({
     x: PAD_L + (n > 1 ? (i / (n - 1)) * plotW.value : plotW.value / 2),
-    y: baseY - (d.revenue / yMax.value) * (baseY - PAD_T)
+    y: baseY - (d[props.valueKey] / yMax.value) * (baseY - PAD_T)
   }));
 });
 const linePath = computed(() => pts.value.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
@@ -97,8 +110,8 @@ const xTicks = computed(() => {
   });
 });
 const ariaLabel = computed(() => {
-  const total = props.data.reduce((a, d) => a + d.revenue, 0);
-  return `최근 ${props.data.length}일 일별 매출 추이, 합계 ${won(total)}원`;
+  const total = props.data.reduce((a, d) => a + d[props.valueKey], 0);
+  return `최근 ${props.data.length}일 일별 ${props.label} 추이, 합계 ${fmtValue(total)}`;
 });
 
 function onMove(e) {

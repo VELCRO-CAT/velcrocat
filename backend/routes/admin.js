@@ -47,11 +47,13 @@ router.patch('/users/:id/role', superAdminMiddleware, async (req, res) => {
 // 대시보드 집계 — 로컬 JSON DB와 Postgres 양쪽에서 돌도록 SQL 집계 대신 JS로 계산.
 // shortcut: 주문 전체를 메모리로 읽음. 주문이 수만 건을 넘으면 SQL GROUP BY로 바꿀 것.
 router.get('/dashboard', adminMiddleware, async (req, res) => {
-  const [orders, users, products, inquiries] = await Promise.all([
+  const [orders, users, products, inquiries, visits] = await Promise.all([
     db('orders').select('order_no', 'user_name', 'items_json', 'total', 'status', 'shipping_status', 'payment_method', 'created_at'),
     db('users').where('role', 'user').select('created_at'),
     db('products').select('id', 'name', 'stock'),
-    db('inquiries').select('status')
+    db('inquiries').select('status'),
+    // 방문 기록 테이블이 아직 없더라도 대시보드는 떠야 함
+    Promise.resolve(db('visits').select('day', 'source')).catch(() => [])
   ]);
 
   const DAY = 24 * 60 * 60 * 1000;
@@ -68,7 +70,7 @@ router.get('/dashboard', adminMiddleware, async (req, res) => {
   const daily = [];
   const byDay = {};
   for (let i = 29; i >= 0; i--) {
-    const row = { date: dayKey(now - i * DAY), revenue: 0, orders: 0 };
+    const row = { date: dayKey(now - i * DAY), revenue: 0, orders: 0, visitors: 0 };
     byDay[row.date] = row;
     daily.push(row);
   }
@@ -77,6 +79,19 @@ router.get('/dashboard', adminMiddleware, async (req, res) => {
     if (!row) continue;
     row.orders += 1;
     if (o.status === 'paid') row.revenue += Number(o.total) || 0;
+  }
+
+  // 방문자: 행 하나 = 그날의 방문자 1명. 최근 30일 / 그 이전 30일, 유입 경로
+  const today = dayKey(now);
+  const from30 = dayKey(now - 29 * DAY);
+  const from60 = dayKey(now - 59 * DAY);
+  const sources = { blog: 0, sns: 0, kakao: 0, search: 0, direct: 0, other: 0 };
+  let visitorsPrev = 0;
+  for (const v of visits || []) {
+    if (v.day >= from30) {
+      if (byDay[v.day]) byDay[v.day].visitors += 1;
+      sources[v.source in sources ? v.source : 'other'] += 1;
+    } else if (v.day >= from60) visitorsPrev += 1;
   }
 
   const shipping = { preparing: 0, shipping: 0, delivered: 0 };
@@ -113,6 +128,12 @@ router.get('/dashboard', adminMiddleware, async (req, res) => {
       revenue: sum(paid),
       users: users.length,
       products: products.length
+    },
+    visitors: {
+      today: byDay[today]?.visitors || 0,
+      period: daily.reduce((a, d) => a + d.visitors, 0),
+      periodPrev: visitorsPrev,
+      sources
     },
     shipping,
     todo: {

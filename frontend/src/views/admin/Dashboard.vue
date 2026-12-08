@@ -126,6 +126,71 @@
             </ol>
           </div>
         </section>
+
+        <!-- 방문자 + 유입 경로 -->
+        <section class="row-2">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">방문자</h2>
+                <p class="card-sub">하루 1명 기준 · 최근 30일</p>
+              </div>
+              <div class="seg-toggle" role="group" aria-label="보기 방식">
+                <button :class="{ on: !showVisitTable }" @click="showVisitTable = false">차트</button>
+                <button :class="{ on: showVisitTable }" @click="showVisitTable = true">표</button>
+              </div>
+            </div>
+            <div class="visit-stats">
+              <div class="visit-stat">
+                <span class="visit-label">오늘</span>
+                <span class="visit-value">{{ fmt(visitors.today) }}<small>명</small></span>
+              </div>
+              <div class="visit-stat">
+                <span class="visit-label">최근 30일</span>
+                <span class="visit-value">
+                  {{ fmt(visitors.period) }}<small>명</small>
+                  <span v-if="visitDelta" class="kpi-delta" :class="visitDelta.dir">
+                    <v-icon size="14">{{ visitDelta.dir === 'up' ? 'mdi-arrow-up' : visitDelta.dir === 'down' ? 'mdi-arrow-down' : 'mdi-minus' }}</v-icon>{{ visitDelta.text }}
+                  </span>
+                </span>
+              </div>
+              <div class="visit-stat">
+                <span class="visit-label">구매 전환율</span>
+                <span class="visit-value">{{ conversion }}</span>
+              </div>
+            </div>
+            <p v-if="!visitors.period" class="empty-note visit-empty">방문 기록은 집계를 시작한 날부터 쌓입니다.</p>
+            <RevenueChart
+              v-else-if="!showVisitTable"
+              :data="data.daily"
+              value-key="visitors"
+              label="방문자"
+              :money="false"
+              unit="명"
+              sub-key=""
+            />
+            <div v-else class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>날짜</th><th class="num">방문자</th><th class="num">주문</th></tr></thead>
+                <tbody>
+                  <tr v-for="d in [...data.daily].reverse()" :key="d.date">
+                    <td>{{ d.date }}</td><td class="num">{{ d.visitors }}명</td><td class="num">{{ d.orders }}건</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">유입 경로</h2>
+                <p class="card-sub">SNS는 인스타·스레드 · 최근 30일</p>
+              </div>
+            </div>
+            <DonutChart :items="sourceItems" caption="방문자" unit="명" />
+          </div>
+        </section>
       </template>
     </v-container>
   </v-main>
@@ -186,6 +251,25 @@ const shippingItems = computed(() => {
     { label: '배송 완료', value: s.delivered, color: '#1757ac' }
   ];
 });
+
+// 방문자 — 서버 배포 전 응답에는 visitors가 없을 수 있어 0으로 채움
+const showVisitTable = ref(false);
+const visitors = computed(() => data.value.visitors || { today: 0, period: 0, periodPrev: 0, sources: {} });
+const visitDelta = computed(() => delta(visitors.value.period, visitors.value.periodPrev));
+const conversion = computed(() => {
+  const v = visitors.value.period;
+  return v ? `${((data.value.period.orders / v) * 100).toFixed(1)}%` : '-';
+});
+// 색은 브랜드 연상에 맞춤 (검증된 범주 팔레트 안에서 선택), 기타는 회색
+const SOURCES = [
+  { key: 'blog', label: '블로그', color: '#008a17' },
+  { key: 'sns', label: 'SNS', color: '#ee7fac' },
+  { key: 'kakao', label: '카카오', color: '#f2a600' },
+  { key: 'search', label: '검색', color: '#257de0' },
+  { key: 'direct', label: '직접', color: '#00b894' },
+  { key: 'other', label: '기타', color: '#bdbdbd' }
+];
+const sourceItems = computed(() => SOURCES.map((s) => ({ label: s.label, value: visitors.value.sources[s.key] || 0, color: s.color })));
 
 const statusIcon = { pending: 'mdi-clock-outline', paid: 'mdi-check', cancelled: 'mdi-close' };
 const shippingText = { preparing: '배송 준비', shipping: '배송 중', delivered: '배송 완료' };
@@ -351,6 +435,30 @@ onMounted(async () => {
   margin-bottom: 12px;
 }
 
+/* 방문자 요약 */
+.visit-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f2f2f2;
+}
+.visit-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.visit-label { font-size: 12px; color: #8a8a8a; }
+.visit-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+}
+.visit-value small { font-size: 13px; font-weight: 600; color: #8a8a8a; margin-left: -6px; }
+.visit-value .kpi-delta { font-size: 12px; letter-spacing: 0; }
+.visit-empty { padding: 60px 0; }
+
 /* 차트/표 토글 */
 .seg-toggle {
   display: inline-flex;
@@ -427,6 +535,8 @@ onMounted(async () => {
   .dash-title { font-size: 20px; }
   .dash-range { display: none; }
   .kpi-value { font-size: 22px; }
+  .visit-value { font-size: 18px; flex-wrap: wrap; row-gap: 4px; }
+  .visit-stats { gap: 8px; }
   .card { padding: 16px; }
   .todo { padding: 12px; gap: 10px; }
   .todo-arrow, .col-no { display: none; }

@@ -99,6 +99,7 @@ app.use('/api/auth',   require('./routes/auth'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/notify',   require('./routes/notify'));
 app.use('/api/newsletter', require('./routes/newsletter'));
+app.use('/api/track',    require('./routes/track'));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // SEO: 브랜드 페이지의 진짜 주소는 이제 "/"다 — 예전 주소(/brand)로 들어오면 진짜 301로
