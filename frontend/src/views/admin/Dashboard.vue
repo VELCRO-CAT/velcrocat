@@ -185,7 +185,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">유입 경로</h2>
-                <p class="card-sub">SNS는 블로그·인스타·스레드, 직접은 검색 포함 · 최근 30일</p>
+                <p class="card-sub">SNS는 인스타·스레드, 직접은 검색 포함 · 최근 30일</p>
               </div>
             </div>
             <DonutChart :items="sourceItems" caption="방문자" unit="명" />
@@ -260,8 +260,9 @@ const conversion = computed(() => {
   const v = visitors.value.period;
   return v ? `${((data.value.period.orders / v) * 100).toFixed(1)}%` : '-';
 });
-// 색은 검증된 범주 팔레트 안에서 선택. 블로그는 SNS로, 검색·기타는 직접으로 서버에서 합산됨
+// 색은 브랜드 연상에 맞춤 (검증된 범주 팔레트 안에서 선택). 검색·기타는 서버에서 직접으로 합산됨
 const SOURCES = [
+  { key: 'blog', label: '블로그', color: '#008a17' },
   { key: 'sns', label: 'SNS', color: '#ee7fac' },
   { key: 'kakao', label: '카카오', color: '#f2a600' },
   { key: 'direct', label: '직접', color: '#257de0' }

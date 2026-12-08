@@ -85,15 +85,13 @@ router.get('/dashboard', adminMiddleware, async (req, res) => {
   const today = dayKey(now);
   const from30 = dayKey(now - 29 * DAY);
   const from60 = dayKey(now - 59 * DAY);
-  // 화면에는 SNS/카카오/직접만 — 블로그는 SNS로, 검색·기타는 직접으로 합산 (원본 분류는 visits에 그대로 보관)
-  const sources = { sns: 0, kakao: 0, direct: 0 };
-  const FOLD = { blog: 'sns' };
+  // 화면에는 블로그/SNS/카카오/직접만 — 검색·기타는 직접으로 합산 (원본 분류는 visits에 그대로 보관)
+  const sources = { blog: 0, sns: 0, kakao: 0, direct: 0 };
   let visitorsPrev = 0;
   for (const v of visits || []) {
     if (v.day >= from30) {
       if (byDay[v.day]) byDay[v.day].visitors += 1;
-      const key = FOLD[v.source] || v.source;
-      sources[key in sources ? key : 'direct'] += 1;
+      sources[v.source in sources ? v.source : 'direct'] += 1;
     } else if (v.day >= from60) visitorsPrev += 1;
   }
 
