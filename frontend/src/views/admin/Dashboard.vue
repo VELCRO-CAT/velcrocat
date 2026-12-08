@@ -94,8 +94,8 @@
                     <td class="mono col-no">{{ o.order_no }}</td>
                     <td>{{ o.user_name || '비회원' }}</td>
                     <td>
-                      <span class="status" :class="o.status">
-                        <v-icon size="12">{{ statusIcon[o.status] || 'mdi-circle-small' }}</v-icon>{{ statusText(o) }}
+                      <span class="status" :class="stateKey(o)">
+                        <v-icon size="12">{{ statusIcon[stateKey(o)] }}</v-icon>{{ statusText(o) }}
                       </span>
                     </td>
                     <td class="num">₩{{ fmt(o.total) }}</td>
@@ -185,7 +185,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">유입 경로</h2>
-                <p class="card-sub">SNS는 인스타·스레드 · 최근 30일</p>
+                <p class="card-sub">SNS는 블로그·인스타·스레드, 직접은 검색 포함 · 최근 30일</p>
               </div>
             </div>
             <DonutChart :items="sourceItems" caption="방문자" unit="명" />
@@ -260,18 +260,17 @@ const conversion = computed(() => {
   const v = visitors.value.period;
   return v ? `${((data.value.period.orders / v) * 100).toFixed(1)}%` : '-';
 });
-// 색은 브랜드 연상에 맞춤 (검증된 범주 팔레트 안에서 선택), 기타는 회색
+// 색은 검증된 범주 팔레트 안에서 선택. 블로그는 SNS로, 검색·기타는 직접으로 서버에서 합산됨
 const SOURCES = [
-  { key: 'blog', label: '블로그', color: '#008a17' },
   { key: 'sns', label: 'SNS', color: '#ee7fac' },
   { key: 'kakao', label: '카카오', color: '#f2a600' },
-  { key: 'search', label: '검색', color: '#257de0' },
-  { key: 'direct', label: '직접', color: '#00b894' },
-  { key: 'other', label: '기타', color: '#bdbdbd' }
+  { key: 'direct', label: '직접', color: '#257de0' }
 ];
 const sourceItems = computed(() => SOURCES.map((s) => ({ label: s.label, value: visitors.value.sources[s.key] || 0, color: s.color })));
 
-const statusIcon = { pending: 'mdi-clock-outline', paid: 'mdi-check', cancelled: 'mdi-close' };
+// 주문 관리 페이지와 같은 진행 단계·색·아이콘
+const stateKey = (o) => (o.status === 'pending' || o.status === 'cancelled' ? o.status : o.shipping_status || 'preparing');
+const statusIcon = { pending: 'mdi-clock-outline', preparing: 'mdi-package-variant-closed', shipping: 'mdi-truck-fast-outline', delivered: 'mdi-check', cancelled: 'mdi-close' };
 const shippingText = { preparing: '배송 준비', shipping: '배송 중', delivered: '배송 완료' };
 function statusText(o) {
   if (o.status === 'pending') return o.payment_method === 'bank_transfer' ? '입금 대기' : '결제 대기';
@@ -512,7 +511,9 @@ onMounted(async () => {
   background: #f2f2f2;
   color: #444;
 }
-.status.paid { background: #e8f5ea; color: #006c10; }
+.status.preparing { background: #eaf2fd; color: #1b64be; }
+.status.shipping { background: #f1ecfd; color: #6b3fc4; }
+.status.delivered { background: #e8f5ea; color: #006c10; }
 .status.pending { background: #fff4dc; color: #8a5a00; }
 .status.cancelled { background: #fcebeb; color: #b42c2d; }
 

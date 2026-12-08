@@ -30,7 +30,7 @@
       >
         <span class="dc-swatch" :style="{ background: s.color }"></span>
         <span class="dc-label">{{ s.label }}</span>
-        <span class="dc-val">{{ s.value }}{{ unit }}</span>
+        <span class="dc-val">{{ s.value.toLocaleString('ko-KR') }}{{ unit }}</span>
         <span class="dc-pct">{{ s.pct }}%</span>
       </li>
     </ul>
