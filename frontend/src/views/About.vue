@@ -1282,12 +1282,21 @@ onUnmounted(() => {
   color: #fff;
 }
 @media (max-width: 768px) {
-  .second-hero { height: 75vh; min-height: 450px; }
-  .second-hero-bg { object-fit: contain; }
+  /* 모바일: 영상이 섹션을 꽉 채우게(cover) — contain이면 가운데 띠만 남고 흰 글씨가 흰 배경에 묻힘 */
+  .second-hero { height: 78svh; min-height: 520px; max-height: 720px; background: #111; }
+  .second-hero-bg { object-fit: cover; }
+  .second-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 50%, rgba(0,0,0,0.5) 100%);
+    pointer-events: none;
+  }
   .second-hero-title { font-size: 28px; margin-bottom: 14px; }
-  .second-hero-desc { font-size: 13px; margin-bottom: 24px; }
-  .second-hero-btn { padding: 12px 28px; font-size: 13px; }
-  .second-hero-actions { gap: 10px; }
+  .second-hero-desc { font-size: 13px; margin-bottom: 28px; }
+  .second-hero-actions { flex-direction: column; align-items: center; gap: 10px; }
+  .second-hero-actions .second-hero-btn { width: 200px; padding: 14px 0; font-size: 13px; letter-spacing: 2px; text-align: center; }
 }
 
 
