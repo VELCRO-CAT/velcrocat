@@ -28,7 +28,8 @@ import AdminNaver from '../views/admin/Naver.vue';
 import AdminUsers from '../views/admin/Users.vue';
 import AdminBankSettings from '../views/admin/BankSettings.vue';
 
-const DEFAULT_DESC = '벨크로캣(VELCROCAT, VCAT) - 일본식 의류의 트렌드와 스타일링. 가디건, 니트, 풀오버 등 프리미엄 울 100% 의류';
+// 서버(backend/services/prerender.js)의 DEFAULT_DESC와 동일하게 유지
+const DEFAULT_DESC = '벨크로캣(벨크로켓, VELCROCAT, VCAT) - 일본식 의류의 트렌드와 스타일링. 가디건, 니트, 풀오버 등 프리미엄 울 100% 의류';
 
 const routes = [
   { path: '/', component: About, meta: { title: '벨크로캣(VELCROCAT) | 브랜드 소개', description: DEFAULT_DESC } },

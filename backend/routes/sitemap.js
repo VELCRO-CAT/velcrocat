@@ -10,7 +10,8 @@ const STATIC_PAGES = [
   { loc: '/story', priority: '0.8' },
   { loc: '/contact', priority: '0.7' },
   { loc: '/terms', priority: '0.3' },
-  { loc: '/privacy', priority: '0.3' }
+  { loc: '/privacy', priority: '0.3' },
+  { loc: '/refund', priority: '0.3' }
 ];
 
 router.get('/sitemap.xml', async (req, res) => {

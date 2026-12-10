@@ -18,7 +18,7 @@ async function getProductMeta(id) {
   const product = await db('products').where('id', id).first();
   if (!product) return null;
 
-  const title = `${product.name} | VELCROCAT`;
+  const title = `${product.name} | 벨크로캣(VELCROCAT)`; // 브라우저 탭 제목(ProductDetail.vue)과 동일
   const description = truncate(
     product.description || `${product.name} - 벨크로캣(VELCROCAT) 일본식 의류`,
     150
@@ -45,7 +45,7 @@ async function getProductMeta(id) {
     }
   };
 
-  return { title, description, image, url, jsonLd };
+  return { title, description, image, url, jsonLd, product };
 }
 
 const DEFAULT_DESC = '벨크로캣(벨크로켓, VELCROCAT, VCAT) - 일본식 의류의 트렌드와 스타일링. 가디건, 니트, 풀오버 등 프리미엄 울 100% 의류';

@@ -108,6 +108,10 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.get('/brand', (req, res) => {
   res.redirect(301, '/');
 });
+// /about도 화면에선 홈으로 넘어가는데 로봇에겐 200 중복 페이지로 보였음 → 301
+app.get('/about', (req, res) => {
+  res.redirect(301, '/');
+});
 
 // 전역 에러 핸들러 — 상세 오류는 서버 로그에만 남기고 클라이언트엔 일반 메시지만 반환
 app.use((err, req, res, next) => {

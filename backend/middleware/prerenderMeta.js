@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getProductMeta, getStaticMeta } = require('../services/prerender');
+const { getStaticBody, productBody, injectBody } = require('../services/prerenderBody');
 
 const DIST_INDEX_PATH = path.join(__dirname, '..', '..', 'frontend', 'dist', 'index.html');
 
@@ -59,7 +60,7 @@ async function prerenderProduct(req, res, next) {
     if (!template) return next(); // 빌드 전(dist 없음) 등은 그냥 다음으로 (개발 환경 보호)
 
     const meta = await getProductMeta(req.params.id);
-    const html = meta ? injectMeta(template, meta) : template;
+    const html = meta ? injectBody(injectMeta(template, meta), await productBody(meta.product)) : template;
     res.set('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   } catch (e) {
@@ -76,7 +77,7 @@ async function prerenderStatic(req, res, next) {
     if (!template) return next();
 
     const meta = getStaticMeta(req.path);
-    const html = meta ? injectMeta(template, meta) : template;
+    const html = meta ? injectBody(injectMeta(template, meta), await getStaticBody(req.path)) : template;
     res.set('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   } catch (e) {
