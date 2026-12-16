@@ -25,7 +25,7 @@
           <p class="product-seller">{{ product.seller }}</p>
           <h1 class="product-name">{{ lf(product, 'name') }}</h1>
 
-          <div class="product-price">₩{{ Number(product.price).toLocaleString() }}</div>
+          <div class="product-price"><SalePrice :price="product.price" :original="product.original_price" /></div>
 
           <div class="divider" />
 
@@ -271,7 +271,7 @@
               <img :src="p.image" :alt="lf(p, 'name')" class="related-img" />
             </div>
             <p class="related-name">{{ lf(p, 'name') }}</p>
-            <p class="related-price">₩{{ Number(p.price).toLocaleString() }}</p>
+            <p class="related-price"><SalePrice :price="p.price" :original="p.original_price" /></p>
           </router-link>
         </div>
       </div>
@@ -292,7 +292,7 @@
               <img :src="p.image" :alt="lf(p, 'name')" class="related-img" />
             </div>
             <p class="related-name">{{ lf(p, 'name') }}</p>
-            <p class="related-price">₩{{ Number(p.price).toLocaleString() }}</p>
+            <p class="related-price"><SalePrice :price="p.price" :original="p.original_price" /></p>
           </router-link>
         </div>
       </div>
@@ -342,6 +342,7 @@ import axios from 'axios';
 import { useCartStore } from '../stores/cart';
 import { useWishlistStore } from '../stores/wishlist';
 import { useLocalized } from '../composables/useLocalized';
+import SalePrice from '../components/SalePrice.vue';
 import { useDelayedLoading } from '../composables/useDelayedLoading';
 import ProductDetailSkeleton from '../components/ProductDetailSkeleton.vue';
 

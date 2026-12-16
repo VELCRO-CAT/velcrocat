@@ -199,7 +199,7 @@
             <img :src="item.image" :alt="lf(item, 'name')" />
           </div>
           <p class="pickup-name">{{ lf(item, 'name') }}</p>
-          <p class="pickup-price">₩{{ Number(item.price).toLocaleString() }}</p>
+          <p class="pickup-price"><SalePrice :price="item.price" :original="item.original_price" /></p>
         </router-link>
       </div>
       <div class="pickup-more">
@@ -282,6 +282,7 @@ import axios from 'axios';
 import bgMusic from '../image/music.mp3';
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 import { useLocalized } from '../composables/useLocalized';
+import SalePrice from '../components/SalePrice.vue';
 
 const { t } = useI18n();
 const { lf } = useLocalized();

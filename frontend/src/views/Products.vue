@@ -90,7 +90,7 @@
             <p class="product-name">{{ lf(product, 'name') }}</p>
             <p class="product-desc">{{ lf(product, 'description') }}</p>
             <div class="product-bottom">
-              <span class="product-price">₩{{ Number(product.price).toLocaleString() }}</span>
+              <span class="product-price"><SalePrice :price="product.price" :original="product.original_price" /></span>
             </div>
           </div>
         </router-link>
@@ -118,6 +118,7 @@ import { useI18n } from 'vue-i18n';
 import axios from 'axios';
 import { useWishlistStore } from '../stores/wishlist';
 import { useLocalized } from '../composables/useLocalized';
+import SalePrice from '../components/SalePrice.vue';
 import { useDelayedLoading } from '../composables/useDelayedLoading';
 import ProductCardSkeleton from '../components/ProductCardSkeleton.vue';
 

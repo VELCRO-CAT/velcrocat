@@ -266,9 +266,21 @@ async function pickProductColumns(body) {
   return out;
 }
 
+// 기존가: 빈 값은 null(할인 표시 없음), 판매가보다 낮거나 같으면 거절
+function checkOriginalPrice(data) {
+  if (data.original_price === undefined) return null;
+  if (!data.original_price) { data.original_price = null; return null; }
+  const original = Number(data.original_price);
+  if (!Number.isInteger(original) || original <= Number(data.price)) return '기존가는 판매가보다 큰 금액이어야 합니다';
+  data.original_price = original;
+  return null;
+}
+
 router.post('/products', adminMiddleware, async (req, res) => {
   try {
     const data = await pickProductColumns(req.body);
+    const priceError = checkOriginalPrice(data);
+    if (priceError) return res.status(400).json({ error: priceError });
     const [{ id }] = await db('products').insert(data).returning('id');
     const product = await db('products').where('id', id).first();
     res.status(201).json(product);
@@ -281,6 +293,8 @@ router.post('/products', adminMiddleware, async (req, res) => {
 router.put('/products/:id', adminMiddleware, async (req, res) => {
   try {
     const data = await pickProductColumns(req.body);
+    const priceError = checkOriginalPrice(data);
+    if (priceError) return res.status(400).json({ error: priceError });
     await db('products').where('id', req.params.id).update(data);
     const product = await db('products').where('id', req.params.id).first();
     if (!product) return res.status(404).json({ error: '상품을 찾을 수 없습니다' });

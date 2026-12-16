@@ -100,6 +100,9 @@ export default {
     navPrivacy: '隐私政策'
   },
   products: {
+    originalPrice: '原价',
+    discountRate: '折扣',
+    salePrice: '优惠价',
     allGenders: '全部性别',
     allCategories: '全部分类',
     sortDefault: '默认排序',

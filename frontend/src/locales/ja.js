@@ -100,6 +100,9 @@ export default {
     navPrivacy: 'プライバシーポリシー'
   },
   products: {
+    originalPrice: '通常価格',
+    discountRate: '割引率',
+    salePrice: 'セール価格',
     allGenders: 'すべての性別',
     allCategories: 'すべてのカテゴリー',
     sortDefault: '標準順',

@@ -104,7 +104,7 @@
         >
           <div class="story-product-img" :style="{ backgroundImage: `url(${p.image})` }"></div>
           <p class="story-product-name">{{ lf(p, 'name') }}</p>
-          <p class="story-product-price">₩{{ Number(p.price).toLocaleString() }}</p>
+          <p class="story-product-price"><SalePrice :price="p.price" :original="p.original_price" /></p>
         </router-link>
       </div>
 
@@ -117,6 +117,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import axios from 'axios';
 import { useLocalized } from '../composables/useLocalized';
+import SalePrice from '../components/SalePrice.vue';
 
 const { lf } = useLocalized();
 

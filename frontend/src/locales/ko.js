@@ -104,6 +104,9 @@ export default {
     navPrivacy: '개인정보처리방침'
   },
   products: {
+    originalPrice: '기존가',
+    discountRate: '할인율',
+    salePrice: '할인가',
     allGenders: '전체 성별',
     allCategories: '전체 카테고리',
     sortDefault: '기본순',

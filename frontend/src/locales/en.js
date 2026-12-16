@@ -100,6 +100,9 @@ export default {
     navPrivacy: 'Privacy Policy'
   },
   products: {
+    originalPrice: 'Original price',
+    discountRate: 'Discount',
+    salePrice: 'Sale price',
     allGenders: 'All Genders',
     allCategories: 'All Categories',
     sortDefault: 'Default',

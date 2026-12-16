@@ -173,7 +173,7 @@ class QB {
     const keys = new Set();
     rows.forEach(r => Object.keys(r).forEach(k => keys.add(k)));
     if (this._table === 'products') {
-      ['id', 'name', 'name_en', 'description', 'price', 'category', 'image', 'seller',
+      ['id', 'name', 'name_en', 'description', 'price', 'original_price', 'category', 'image', 'seller',
        'rating', 'stock', 'images', 'detail_blocks', 'colors', 'sizes', 'created_at', 'updated_at']
         .forEach(k => keys.add(k));
     }

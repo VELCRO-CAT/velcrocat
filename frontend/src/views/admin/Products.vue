@@ -33,7 +33,7 @@
               <p class="font-weight-bold text-body-2 mb-1" style="line-height:1.4">{{ p.name }}</p>
               <p class="text-caption text-grey mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ p.description }}</p>
               <div class="d-flex justify-space-between align-center">
-                <span class="font-weight-bold text-body-2">₩{{ Number(p.price).toLocaleString() }}</span>
+                <span class="font-weight-bold text-body-2"><SalePrice :price="p.price" :original="p.original_price" /></span>
                 <span class="text-caption text-grey">재고 {{ p.stock }}개</span>
               </div>
             </v-card-text>
@@ -163,12 +163,25 @@
             <v-col cols="6">
               <v-text-field
                 v-model.number="form.price"
-                label="가격 (₩) *"
+                label="판매가 (₩) *"
                 type="number"
                 variant="outlined"
                 density="compact"
                 prefix="₩"
                 :rules="[v => v > 0 || '가격을 입력해주세요']"
+              />
+            </v-col>
+            <v-col cols="6">
+              <v-text-field
+                v-model.number="form.original_price"
+                label="기존가 (할인 전 가격)"
+                type="number"
+                variant="outlined"
+                density="compact"
+                prefix="₩"
+                persistent-hint
+                :hint="formDiscount ? `${formDiscount}% 할인 표시` : '비워두면 할인 표시 없음'"
+                :rules="[v => !v || v > form.price || '판매가보다 커야 합니다']"
               />
             </v-col>
             <v-col cols="6">
@@ -296,9 +309,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import axios from 'axios';
 import AdminSidebar from '../../components/AdminSidebar.vue';
+import SalePrice from '../../components/SalePrice.vue';
+import { discountPercent } from '../../utils/discount';
 
 const products = ref([]);
 const loading = ref(true);
@@ -357,10 +372,11 @@ function categoryLabel(slug) {
 }
 
 const defaultForm = () => ({
-  name: '', price: 0, stock: 0, category: 'tops', description: '', image: '', seller: '벨크로캣', care_type: 'wool',
+  name: '', price: 0, original_price: null, stock: 0, category: 'tops', description: '', image: '', seller: '벨크로캣', care_type: 'wool',
   name_en: '', description_en: '', name_zh: '', description_zh: '', name_ja: '', description_ja: ''
 });
 const form = ref(defaultForm());
+const formDiscount = computed(() => discountPercent(form.value.original_price, form.value.price));
 
 async function fetchProducts() {
   const res = await axios.get('/api/admin/products');
