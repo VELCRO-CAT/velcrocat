@@ -290,15 +290,6 @@ const storyRef = ref(null);
 const pickupItems = ref([]);
 const storeLocations = [
   {
-    name: '파주신세계 명품아울렛매장',
-    images: [
-      { src: '/store-entrance-wide.jpg', alt: 'Velcrocat store entrance with sweaters on display' },
-      { src: '/store-gray-polo-rack.jpg', alt: 'Velcrocat gray polo on rack in store' },
-      { src: '/store-paju-knit.jpg', alt: 'Velcrocat cream knit on display in store' },
-      { src: '/store-paju-cardigan.jpg', alt: 'Velcrocat navy cardigan on display in store' }
-    ]
-  },
-  {
     name: '광명롯데 명품아울렛매장',
     images: [
       { src: '/store-gwangmyeong-entrance.jpg', alt: 'Velcrocat store entrance in Gwangmyeong Lotte outlet' },
