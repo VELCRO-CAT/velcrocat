@@ -104,6 +104,7 @@ export default {
     discountRate: '折扣',
     salePrice: '优惠价',
     allGenders: '全部性别',
+    unisex: '男女通用',
     allCategories: '全部分类',
     sortDefault: '默认排序',
     sortPriceAsc: '价格从低到高',
@@ -184,6 +185,11 @@ export default {
     relatedSimilar: '同类商品',
     selectColor: '请选择颜色',
     selectSize: '请选择尺码'
+  },
+  notFound: {
+    title: '找不到页面',
+    desc: '该页面可能已移动或不存在。',
+    backBtn: '去逛逛商品'
   },
   cart: {
     title: '购物车',

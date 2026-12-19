@@ -104,6 +104,7 @@ export default {
     discountRate: 'Discount',
     salePrice: 'Sale price',
     allGenders: 'All Genders',
+    unisex: 'UNISEX',
     allCategories: 'All Categories',
     sortDefault: 'Default',
     sortPriceAsc: 'Price: Low to High',
@@ -184,6 +185,11 @@ export default {
     relatedSimilar: 'Similar Products',
     selectColor: 'Please select a color',
     selectSize: 'Please select a size'
+  },
+  notFound: {
+    title: 'Page not found',
+    desc: 'The page may have moved or no longer exists.',
+    backBtn: 'Browse Products'
   },
   cart: {
     title: 'Cart',

@@ -14,6 +14,7 @@
             <option :value="null">{{ t('products.allGenders') }}</option>
             <option value="men">MEN</option>
             <option value="women">WOMEN</option>
+            <option value="unisex">{{ t('products.unisex') }}</option>
           </select>
           <select v-model="selectedCategory" class="filter-select" @change="fetchProducts()">
             <option :value="null">{{ t('products.allCategories') }}</option>
@@ -211,7 +212,9 @@ onDeactivated(() => {
 onActivated(() => {
   startAllSlides();
 });
-const selectedCategory = ref(route.query.category || null);
+// 같은 카테고리가 성별마다 따로 등록돼 있어(tops · w-tops · u-tops) 앞글자를 떼고 하나로 묶는다
+const baseSlug = slug => (slug || '').replace(/^[wu]-/, '');
+const selectedCategory = ref(baseSlug(route.query.category) || null);
 const selectedGender = ref(route.query.gender || null);
 const sortBy = ref(null);
 const searchQuery = ref(route.query.search || '');
@@ -223,13 +226,19 @@ const categoryItems = computed(() => {
   if (selectedGender.value) {
     cats = cats.filter(c => c.gender === selectedGender.value);
   }
-  return cats.map(c => ({ title: lf(c, 'name'), value: c.slug }));
+  const bySlug = new Map();
+  for (const c of cats) {
+    const value = baseSlug(c.slug);
+    if (!bySlug.has(value)) bySlug.set(value, { title: lf(c, 'name'), value });
+  }
+  return [...bySlug.values()];
 });
 
 // 페이지 타이틀
 const pageTitle = computed(() => {
   if (selectedGender.value === 'men') return 'MEN';
   if (selectedGender.value === 'women') return 'WOMEN';
+  if (selectedGender.value === 'unisex') return t('products.unisex');
   return t('products.allProducts');
 });
 
@@ -247,15 +256,15 @@ async function fetchProducts({ keep = false } = {}) {
   const request = ++lastRequest;
   if (!keep || !products.value.length) loading.value = true;
   const params = {};
-  if (selectedCategory.value) params.category = selectedCategory.value;
   if (selectedGender.value) params.gender = selectedGender.value;
   if (sortBy.value) params.sort = sortBy.value;
   if (searchQuery.value.trim()) params.search = searchQuery.value.trim();
   const res = await axios.get('/api/products', { params });
   if (request !== lastRequest) return; // 늦게 도착한 이전 검색 결과는 버림
   moving.value = keep;
-  products.value = res.data.products;
-  total.value = res.data.total;
+  const category = selectedCategory.value;
+  products.value = category ? res.data.products.filter(p => baseSlug(p.category) === category) : res.data.products;
+  total.value = products.value.length;
   loading.value = false;
   nextTick(() => {
     initReveal(keep);
@@ -281,7 +290,7 @@ function initReveal(keep) {
 // URL 쿼리 파라미터 변경 시 자동 반영
 watch(() => route.query, (q) => {
   selectedGender.value = q.gender || null;
-  selectedCategory.value = q.category || null;
+  selectedCategory.value = baseSlug(q.category) || null;
   searchQuery.value = q.search || '';
   fetchProducts();
 });

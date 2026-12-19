@@ -104,6 +104,7 @@ export default {
     discountRate: '割引率',
     salePrice: 'セール価格',
     allGenders: 'すべての性別',
+    unisex: '男女兼用',
     allCategories: 'すべてのカテゴリー',
     sortDefault: '標準順',
     sortPriceAsc: '価格が安い順',
@@ -184,6 +185,11 @@ export default {
     relatedSimilar: '同じカテゴリーの商品',
     selectColor: 'カラーを選択してください',
     selectSize: 'サイズを選択してください'
+  },
+  notFound: {
+    title: 'ページが見つかりません',
+    desc: 'ページが移動したか、存在しない可能性があります。',
+    backBtn: '商品を見る'
   },
   cart: {
     title: 'カート',

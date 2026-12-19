@@ -108,6 +108,7 @@ export default {
     discountRate: '할인율',
     salePrice: '할인가',
     allGenders: '전체 성별',
+    unisex: '남녀공용',
     allCategories: '전체 카테고리',
     sortDefault: '기본순',
     sortPriceAsc: '가격 낮은순',
@@ -188,6 +189,11 @@ export default {
     relatedSimilar: '같은 카테고리의 상품',
     selectColor: '컬러를 선택해주세요',
     selectSize: '사이즈를 선택해주세요'
+  },
+  notFound: {
+    title: '페이지를 찾을 수 없습니다',
+    desc: '주소가 바뀌었거나 없는 페이지예요.',
+    backBtn: '상품 보러가기'
   },
   cart: {
     title: '장바구니',
