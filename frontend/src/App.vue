@@ -651,9 +651,10 @@ function logout() {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px;
+  height: 48px;
+  padding: 0 16px;
   position: absolute;
-  left: 12px;
+  left: 0;
 }
 .hamburger span {
   display: block;
@@ -964,6 +965,10 @@ html:has(.about-active) {
 @media (max-width: 640px) {
   .v-main.mobile-body-offset {
     padding-top: 48px !important;
+  }
+  /* 로고 영역이 이미 네비바 높이를 비워두므로 상품 목록에선 중복 여백 제거 */
+  .v-main.mobile-body-offset:has(.products-page) {
+    padding-top: 0 !important;
   }
 }
 

@@ -16,11 +16,14 @@ import SkeletonBox from './SkeletonBox.vue';
 
 <style scoped>
 .product-item-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
   border-right: 1px solid #e0e0e0;
   border-bottom: 1px solid #e0e0e0;
 }
 .skeleton-info {
-  padding: 14px 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -30,12 +30,16 @@
         </div>
         <div class="search-wrap">
           <v-icon size="16" color="#999">mdi-magnify</v-icon>
+          <!-- v-model은 한글 조합이 끝나야 값이 바뀌므로 input 이벤트에서 직접 읽는다 -->
           <input
-            v-model="searchQuery"
-            type="text"
+            :value="searchQuery"
+            type="search"
+            enterkeyhint="search"
             :placeholder="t('products.searchPlaceholder')"
+            :aria-label="t('products.searchPlaceholder')"
             class="search-input"
-            @input="fetchProducts"
+            @input="onSearchInput"
+            @keydown.enter="$event.target.blur()"
           />
         </div>
       </div>
@@ -88,7 +92,7 @@
           <div class="product-info">
             <p class="product-seller">{{ product.seller }}</p>
             <p class="product-name">{{ lf(product, 'name') }}</p>
-            <p class="product-desc">{{ lf(product, 'description') }}</p>
+            <p v-if="lf(product, 'description')" class="product-desc">{{ lf(product, 'description') }}</p>
             <div class="product-bottom">
               <span class="product-price"><SalePrice :price="product.price" :original="product.original_price" /></span>
             </div>
@@ -195,6 +199,7 @@ function startAllSlides() {
 }
 
 onUnmounted(() => {
+  clearTimeout(searchTimer);
   stopAllSlides();
 });
 
@@ -227,14 +232,25 @@ const pageTitle = computed(() => {
   return t('products.allProducts');
 });
 
+let searchTimer;
+function onSearchInput(e) {
+  searchQuery.value = e.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(fetchProducts, 250);
+}
+
+let lastRequest = 0;
 async function fetchProducts() {
+  clearTimeout(searchTimer);
+  const request = ++lastRequest;
   loading.value = true;
   const params = {};
   if (selectedCategory.value) params.category = selectedCategory.value;
   if (selectedGender.value) params.gender = selectedGender.value;
   if (sortBy.value) params.sort = sortBy.value;
-  if (searchQuery.value) params.search = searchQuery.value;
+  if (searchQuery.value.trim()) params.search = searchQuery.value.trim();
   const res = await axios.get('/api/products', { params });
+  if (request !== lastRequest) return; // 늦게 도착한 이전 검색 결과는 버림
   products.value = res.data.products;
   total.value = res.data.total;
   loading.value = false;
@@ -281,12 +297,19 @@ function toggleWish(product) {
 </script>
 
 <style scoped>
-.products-page { background: #fff; min-height: 80vh; }
+/* 여백은 8 · 16 · 24만 사용: 묶음 안 8, 묶음 사이 24 */
+.products-page {
+  --edge: 24px;
+  /* 화면이 넓어도 제목·필터·상품이 모두 같은 왼쪽 줄에서 시작 */
+  --gutter: max(var(--edge), calc((100% - 1200px) / 2 + var(--edge)));
+  background: #fff;
+  min-height: 80vh;
+  padding-bottom: 24px;
+}
 
 /* 페이지 헤더 */
 .page-header {
-  text-align: center;
-  padding: 56px 24px 40px;
+  padding: 24px var(--gutter);
   border-bottom: 1px solid #e0e0e0;
 }
 .page-title {
@@ -297,72 +320,74 @@ function toggleWish(product) {
 }
 
 /* 필터 바 */
-.filter-bar {
-  border-bottom: 1px solid #e0e0e0;
-  padding: 16px 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.filter-inner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.filter-bar { padding: 24px var(--gutter) 8px; }
+.filter-inner { display: flex; gap: 8px; }
 .filter-group { display: flex; gap: 8px; }
 .filter-select {
   border: 1px solid #ddd;
-  padding: 8px 12px;
-  font-size: 12px;
+  height: 48px;
+  min-width: 128px;
+  padding: 0 16px;
+  font-size: 13px;
   color: #333;
   background: #fff;
   cursor: pointer;
   outline: none;
-  letter-spacing: 0.5px;
+  text-overflow: ellipsis;
 }
 .filter-select:focus { border-color: #111; }
 .search-wrap {
   display: flex;
   align-items: center;
   border: 1px solid #ddd;
-  padding: 0 10px;
-  gap: 6px;
+  height: 48px;
+  padding: 0 16px;
+  gap: 8px;
   flex: 1;
-  max-width: 280px;
+  min-width: 0;
 }
+.search-wrap:focus-within { border-color: #111; }
 .search-input {
   border: none;
   outline: none;
-  font-size: 12px;
-  color: #333;
-  padding: 8px 0;
-  width: 100%;
+  font-size: 16px; /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대함 */
+  color: #111;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   background: transparent;
 }
 .result-count {
   font-size: 13px;
   color: #767676;
-  margin-top: 10px;
-  letter-spacing: 0.5px;
+  margin-top: 24px;
 }
 
 /* 빈 상태 */
 .empty-wrap {
-  text-align: center;
-  padding: 80px 24px;
+  padding: 24px var(--gutter);
   color: #767676;
 }
-.empty-wrap p { margin-top: 16px; font-size: 14px; }
+.empty-wrap p { margin-top: 8px; font-size: 14px; }
 
 /* 상품 그리드 */
-.product-grid-wrap { max-width: 1200px; margin: 0 auto; padding: 0; }
+.product-grid-wrap { padding: 0 var(--gutter); }
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid #e0e0e0;
   border-left: 1px solid #e0e0e0;
 }
-@media (max-width: 599px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  .products-page { --edge: 16px; }
+  .filter-inner { flex-direction: column; }
+  .filter-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .filter-select { min-width: 0; padding: 0 8px; }
+  .search-wrap { flex: none; }
+  /* 카드는 화면 끝까지 채우고, 카드 안쪽 여백 16으로 위쪽 글자와 왼쪽 줄을 맞춤 */
+  .product-grid-wrap { padding: 0; }
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); border-left: none; }
+}
 
 /* 스크롤 등장 애니메이션 */
 .reveal {
@@ -378,7 +403,10 @@ function toggleWish(product) {
 .product-item {
   text-decoration: none;
   color: #111;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
   border-right: 1px solid #e0e0e0;
   border-bottom: 1px solid #e0e0e0;
   position: relative;
@@ -396,7 +424,6 @@ function toggleWish(product) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12%;
 }
 .product-img {
   width: 100%;
@@ -408,12 +435,12 @@ function toggleWish(product) {
 /* 찜 버튼 (별) */
 .product-wish-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 0;
   background: none;
   border: none;
-  width: 34px;
-  height: 34px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -424,6 +451,7 @@ function toggleWish(product) {
   transition: opacity 0.2s, color 0.15s;
 }
 .product-item:hover .product-wish-btn { opacity: 1; }
+@media (hover: none) { .product-wish-btn { opacity: 1; } } /* 터치 화면은 hover가 없어 항상 표시 */
 .product-wish-btn.active {
   opacity: 1;
   color: #f59e0b;
@@ -449,10 +477,7 @@ function toggleWish(product) {
 /* 이미지 슬라이드 (페이드 전환) */
 .product-img {
   position: absolute;
-  top: 12%;
-  left: 12%;
-  width: 76%;
-  height: 76%;
+  inset: 0;
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -470,10 +495,10 @@ function toggleWish(product) {
 /* 색상 스와치 (hover 시 아래에서 위로 rise-up, staggered) */
 .swatch-row {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
+  left: 8px;
+  bottom: 8px;
   display: flex;
-  gap: 5px;
+  gap: 8px;
   z-index: 4;
   pointer-events: none;
 }
@@ -490,29 +515,26 @@ function toggleWish(product) {
   transform: translateY(0);
 }
 
-.product-info { padding: 14px 14px 16px; }
-.product-seller { font-size: 10px; color: #999; margin-bottom: 4px; letter-spacing: 0.5px; }
+.product-info { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.product-seller { font-size: 10px; color: #767676; letter-spacing: 0.5px; }
 .product-name {
   font-size: 13px;
   font-weight: 600;
   color: #111;
-  margin-bottom: 6px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  min-height: 36px;
 }
 .product-desc {
   font-size: 11px;
-  color: #888;
-  margin-bottom: 10px;
+  color: #767676;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.product-bottom { display: flex; align-items: center; justify-content: space-between; }
+.product-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
 .product-price { font-size: 13px; font-weight: 700; color: #111; }
 .product-rating { font-size: 11px; color: #999; display: flex; align-items: center; gap: 2px; }
 </style>
