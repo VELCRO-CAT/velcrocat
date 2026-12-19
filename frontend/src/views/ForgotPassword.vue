@@ -7,7 +7,7 @@
       </div>
 
       <!-- Step 1: 이메일 입력 -->
-      <v-form v-if="step === 1" @submit.prevent="sendCode" class="reveal">
+      <v-form v-if="step === 1" @submit.prevent="sendCode" class="reveal forgot-step">
         <p class="text-body-2 text-grey-darken-1 mb-4">{{ t('auth.step1Desc') }}</p>
         <v-text-field hide-details="auto"
           v-model="email"
@@ -23,7 +23,7 @@
       </v-form>
 
       <!-- Step 2: 인증코드 입력 -->
-      <v-form v-if="step === 2" @submit.prevent="verifyCode" class="reveal visible">
+      <v-form v-if="step === 2" @submit.prevent="verifyCode" class="reveal visible forgot-step">
         <p class="text-body-2 text-grey-darken-1 mb-4" v-html="t('auth.step2Desc', { email })"></p>
         <v-text-field hide-details="auto"
           v-model="code"
@@ -43,7 +43,7 @@
       </v-form>
 
       <!-- Step 3: 새 비밀번호 입력 -->
-      <v-form v-if="step === 3" @submit.prevent="resetPassword" class="reveal visible">
+      <v-form v-if="step === 3" @submit.prevent="resetPassword" class="reveal visible forgot-step">
         <p class="text-body-2 text-grey-darken-1 mb-4">{{ t('auth.step3Desc') }}</p>
         <v-text-field hide-details="auto"
           v-model="newPassword"
@@ -70,7 +70,7 @@
       </v-form>
 
       <!-- Step 4: 완료 -->
-      <div v-if="step === 4" class="reveal visible">
+      <div v-if="step === 4" class="reveal visible forgot-step">
         <v-icon size="64" color="success" class="mb-4">mdi-check-circle-outline</v-icon>
         <h2 class="text-h6 mb-2">{{ t('auth.step4Title') }}</h2>
         <p class="text-body-2 text-grey-darken-1 mb-6">{{ t('auth.step4Desc') }}</p>
@@ -85,9 +85,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
+import { slideIn } from '../utils/motion';
 
 const { t } = useI18n();
 
@@ -98,6 +99,7 @@ onMounted(() => {
 });
 
 const step = ref(1);
+watch(step, (to, from) => slideIn(document.querySelector('.forgot-step'), to > from), { flush: 'post' });
 const email = ref('');
 const code = ref('');
 const newPassword = ref('');

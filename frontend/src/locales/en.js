@@ -198,7 +198,9 @@ export default {
     shipping: 'Shipping',
     free: 'Free',
     total: 'Total',
-    checkoutBtn: 'Checkout'
+    checkoutBtn: 'Checkout',
+    removed: 'Item removed',
+    undo: 'Undo'
   },
   checkout: {
     title: 'Checkout',

@@ -15,13 +15,13 @@
             <option value="men">MEN</option>
             <option value="women">WOMEN</option>
           </select>
-          <select v-model="selectedCategory" class="filter-select" @change="fetchProducts">
+          <select v-model="selectedCategory" class="filter-select" @change="fetchProducts()">
             <option :value="null">{{ t('products.allCategories') }}</option>
             <option v-for="cat in categoryItems" :key="cat.value" :value="cat.value">
               {{ cat.title }}
             </option>
           </select>
-          <select v-model="sortBy" class="filter-select" @change="fetchProducts">
+          <select v-model="sortBy" class="filter-select" @change="fetchProducts({ keep: true })">
             <option :value="null">{{ t('products.sortDefault') }}</option>
             <option value="price_asc">{{ t('products.sortPriceAsc') }}</option>
             <option value="price_desc">{{ t('products.sortPriceDesc') }}</option>
@@ -57,13 +57,13 @@
 
     <!-- 상품 그리드 -->
     <div v-else-if="products.length" class="product-grid-wrap">
-      <div class="product-grid">
+      <TransitionGroup tag="div" name="grid" class="product-grid">
         <router-link
           v-for="(product, idx) in sortedProducts"
           :key="product.id"
           :to="`/products/${product.id}`"
           class="product-item reveal"
-          :style="{ transitionDelay: (idx % 6) * 0.08 + 's' }"
+          :style="{ transitionDelay: moving ? '0s' : (idx % 6) * 0.08 + 's' }"
         >
           <div class="product-img-wrap">
             <img
@@ -98,7 +98,7 @@
             </div>
           </div>
         </router-link>
-      </div>
+      </TransitionGroup>
     </div>
 
     <!-- 결과 없음 -->
@@ -132,6 +132,7 @@ const route = useRoute();
 const wishlistStore = useWishlistStore();
 const products = ref([]);
 const total = ref(0);
+const moving = ref(false); // 자리를 옮길 때는 등장용 시간차를 꺼야 모두 함께 움직인다
 const loading = ref(true);
 const { showSkeleton } = useDelayedLoading(loading);
 const snackbar = ref(false);
@@ -236,14 +237,15 @@ let searchTimer;
 function onSearchInput(e) {
   searchQuery.value = e.target.value;
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(fetchProducts, 250);
+  searchTimer = setTimeout(() => fetchProducts(), 250);
 }
 
 let lastRequest = 0;
-async function fetchProducts() {
+// keep: 정렬만 바꿀 때는 목록을 지우지 않고 상품이 새 자리로 움직이게 한다
+async function fetchProducts({ keep = false } = {}) {
   clearTimeout(searchTimer);
   const request = ++lastRequest;
-  loading.value = true;
+  if (!keep || !products.value.length) loading.value = true;
   const params = {};
   if (selectedCategory.value) params.category = selectedCategory.value;
   if (selectedGender.value) params.gender = selectedGender.value;
@@ -251,16 +253,17 @@ async function fetchProducts() {
   if (searchQuery.value.trim()) params.search = searchQuery.value.trim();
   const res = await axios.get('/api/products', { params });
   if (request !== lastRequest) return; // 늦게 도착한 이전 검색 결과는 버림
+  moving.value = keep;
   products.value = res.data.products;
   total.value = res.data.total;
   loading.value = false;
   nextTick(() => {
-    initReveal();
+    initReveal(keep);
     startAllSlides();
   });
 }
 
-function initReveal() {
+function initReveal(keep) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -270,7 +273,7 @@ function initReveal() {
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
   document.querySelectorAll('.products-page .reveal').forEach(el => {
-    el.classList.remove('visible');
+    if (!keep) el.classList.remove('visible');
     observer.observe(el);
   });
 }
@@ -290,6 +293,7 @@ onMounted(async () => {
 });
 
 function toggleWish(product) {
+  moving.value = true;
   wishlistStore.toggle(product);
   snackMsg.value = wishlistStore.isWished(product.id) ? t('products.addedToWish') : t('products.removedFromWish');
   snackbar.value = true;
@@ -398,6 +402,12 @@ function toggleWish(product) {
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* 정렬이 바뀌면 각 상품이 새 자리로 이동 */
+.grid-move { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0s !important; }
+@media (prefers-reduced-motion: reduce) {
+  .grid-move { transition: none !important; }
 }
 
 .product-item {

@@ -84,7 +84,7 @@
             <div class="total-row">
               <span class="total-label">{{ t('detail.totalLabel') }}</span>
               <span class="total-price">
-                ₩{{ (product.price * qty).toLocaleString() }}
+                ₩{{ shownTotal.toLocaleString() }}
                 <span class="total-qty">({{ t('detail.qtyUnit', { count: qty }) }})</span>
               </span>
             </div>
@@ -124,7 +124,7 @@
     <section v-if="product" class="detail-section">
       <div class="detail-inner">
         <!-- 탭 메뉴 -->
-        <div class="detail-tabs">
+        <div class="detail-tabs" :class="{ 'on-guide': activeTab === 'guide' }">
           <button class="detail-tab" :class="{ active: activeTab === 'info' }" @click="activeTab = 'info'">{{ t('detail.tabInfo') }}</button>
           <button class="detail-tab" :class="{ active: activeTab === 'guide' }" @click="activeTab = 'guide'">{{ t('detail.tabGuide') }}</button>
         </div>
@@ -343,6 +343,7 @@ import { useCartStore } from '../stores/cart';
 import { useWishlistStore } from '../stores/wishlist';
 import { useLocalized } from '../composables/useLocalized';
 import SalePrice from '../components/SalePrice.vue';
+import { useCountUp } from '../composables/useCountUp';
 import { useDelayedLoading } from '../composables/useDelayedLoading';
 import ProductDetailSkeleton from '../components/ProductDetailSkeleton.vue';
 
@@ -356,6 +357,7 @@ const product = ref(null);
 const loading = ref(true);
 const { showSkeleton } = useDelayedLoading(loading);
 const qty = ref(1);
+const shownTotal = useCountUp(() => (product.value?.price || 0) * qty.value);
 const snackbar = ref(false);
 const snackMsg = ref('');
 const activeTab = ref('info');
@@ -975,6 +977,7 @@ function buyNow() {
 
 /* 탭 메뉴 */
 .detail-tabs {
+  position: relative;
   display: flex;
   border-bottom: 1px solid #e0e0e0;
 }
@@ -987,15 +990,26 @@ function buyNow() {
   color: #767676;
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
   cursor: pointer;
   text-align: center;
-  transition: all 0.2s;
+  transition: color 0.2s;
 }
 .detail-tab:hover { color: #555; }
-.detail-tab.active {
-  color: #111;
-  border-bottom-color: #111;
+.detail-tab.active { color: #111; }
+/* 밑줄 하나가 선택한 탭으로 미끄러져 따라간다 */
+.detail-tabs::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 50%;
+  height: 2px;
+  background: #111;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.detail-tabs.on-guide::after { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .detail-tabs::after { transition: none; }
 }
 
 /* 상세 콘텐츠 */

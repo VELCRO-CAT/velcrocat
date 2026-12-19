@@ -198,7 +198,9 @@ export default {
     shipping: '运费',
     free: '免费',
     total: '合计',
-    checkoutBtn: '去结算'
+    checkoutBtn: '去结算',
+    removed: '已删除商品',
+    undo: '撤销'
   },
   checkout: {
     title: '结算',

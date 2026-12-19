@@ -10,6 +10,7 @@ import './assets/hover-light.css'; /* 필요한 6개 애니메이션만 (95KB �
 import App from './App.vue';
 import router from './router';
 import i18n from './i18n';
+import { installPressEffect } from './utils/motion';
 
 const vuetify = createVuetify({
   components,
@@ -36,6 +37,7 @@ app.use(pinia);
 app.use(router);
 app.use(vuetify);
 app.use(i18n);
+installPressEffect();
 document.documentElement.setAttribute('lang', i18n.global.locale.value);
 
 import { useAuthStore } from './stores/auth';

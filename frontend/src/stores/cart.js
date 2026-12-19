@@ -66,6 +66,15 @@ export const useCartStore = defineStore('cart', {
       this.items = this.items.filter(i => variantKey(i) !== key);
       this.save();
     },
+    // 지운 항목을 원래 자리로 되돌린다. removed: [{ item, index }] (index 오름차순)
+    restoreItems(removed) {
+      for (const { item, index } of removed) {
+        const existing = this.items.find(i => variantKey(i) === variantKey(item));
+        if (existing) existing.qty += item.qty;
+        else this.items.splice(index, 0, item);
+      }
+      this.save();
+    },
     updateQty(key, qty) {
       const item = this.items.find(i => variantKey(i) === key);
       if (item) {

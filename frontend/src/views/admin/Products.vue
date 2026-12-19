@@ -55,17 +55,15 @@
 
           <!-- 이미지 섹션 (최대 10장) -->
           <p class="text-caption font-weight-bold text-grey mb-2" style="letter-spacing:1px">상품 이미지 (최대 10장)</p>
-          <div class="images-grid mb-2">
+          <TransitionGroup tag="div" name="thumb" class="images-grid mb-2" @dragover.prevent @drop.prevent="onImgDrop">
             <div
               v-for="(img, i) in imageList"
               :key="img"
               class="img-thumb"
-              :class="{ 'is-dragging': dragIndex === i, 'is-dragover': dragOverIndex === i }"
+              :class="{ 'is-dragging': dragIndex === i }"
               draggable="true"
               @dragstart="onImgDragStart(i)"
-              @dragover.prevent="dragOverIndex = i"
-              @dragleave="dragOverIndex === i && (dragOverIndex = null)"
-              @drop.prevent="onImgDrop(i)"
+              @dragover.prevent="onImgDragOver(i)"
               @dragend="onImgDragEnd"
             >
               <img :src="img" class="img-thumb-pic" draggable="false" />
@@ -73,12 +71,12 @@
               <span v-if="i === 0" class="img-thumb-main">대표</span>
               <button v-else class="img-thumb-setmain" @click.prevent="setMainImage(i)">대표로 설정</button>
             </div>
-            <label v-if="imageList.length < 10" class="img-thumb img-thumb-add">
+            <label v-if="imageList.length < 10" key="add" class="img-thumb img-thumb-add">
               <v-icon size="28" color="grey-lighten-1">mdi-plus</v-icon>
               <span class="text-caption text-grey">추가</span>
               <input type="file" accept="image/*" multiple style="display:none" @change="handleMultiUpload" />
             </label>
-          </div>
+          </TransitionGroup>
           <p class="text-caption text-grey mb-3">이미지를 드래그해서 순서를 바꾸거나, "대표로 설정"으로 대표 이미지를 바로 지정할 수 있어요.</p>
           <div class="mb-4">
             <v-text-field
@@ -503,20 +501,27 @@ function setMainImage(i) {
 
 // 이미지 순서 드래그 변경
 const dragIndex = ref(null);
-const dragOverIndex = ref(null);
+let dragBefore = null;
+let dragMovedAt = 0;
 function onImgDragStart(i) {
   dragIndex.value = i;
+  dragBefore = [...imageList.value];
 }
-function onImgDrop(i) {
-  if (dragIndex.value === null || dragIndex.value === i) return;
+// 끄는 동안 다른 사진이 미리 비켜준다. 비켜주는 중(0.2초)에는 지나가는 사진에 다시 반응하지 않게 쉰다
+function onImgDragOver(i) {
+  if (dragIndex.value === null || dragIndex.value === i || Date.now() - dragMovedAt < 220) return;
   const [moved] = imageList.value.splice(dragIndex.value, 1);
   imageList.value.splice(i, 0, moved);
-  dragIndex.value = null;
-  dragOverIndex.value = null;
+  dragIndex.value = i;
+  dragMovedAt = Date.now();
+}
+function onImgDrop() {
+  dragBefore = null;
 }
 function onImgDragEnd() {
+  if (dragBefore) imageList.value = dragBefore; // 밖에 놓거나 취소하면 원래 순서로
+  dragBefore = null;
   dragIndex.value = null;
-  dragOverIndex.value = null;
 }
 
 function addUrlImage() {
@@ -674,7 +679,10 @@ async function confirmDelete(p) {
   transition: box-shadow 0.15s, opacity 0.15s;
 }
 .img-thumb.is-dragging { opacity: 0.35; cursor: grabbing; }
-.img-thumb.is-dragover { box-shadow: inset 0 0 0 2px #111; }
+.thumb-move { transition: transform 0.2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .thumb-move { transition: none; }
+}
 .img-thumb-pic {
   width: 100%;
   height: 100%;

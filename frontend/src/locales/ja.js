@@ -198,7 +198,9 @@ export default {
     shipping: '送料',
     free: '無料',
     total: '合計',
-    checkoutBtn: '購入手続きへ'
+    checkoutBtn: '購入手続きへ',
+    removed: '商品を削除しました',
+    undo: '元に戻す'
   },
   checkout: {
     title: 'お支払い',

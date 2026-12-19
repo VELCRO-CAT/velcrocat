@@ -17,10 +17,10 @@
     </router-link>
 
     <!-- 네비게이션 바 (Brand 페이지에서는 숨김) -->
-    <nav v-if="!isBrandPage && !isAdminPage" class="sticky-nav">
+    <nav v-if="!isBrandPage && !isAdminPage" class="sticky-nav" :class="{ 'menu-open': menuOpen }">
       <div class="nav-inner">
         <!-- 모바일 햄버거 버튼 (좌측) -->
-        <button class="hamburger" @click="menuOpen = true" :aria-label="t('common.menu')">
+        <button class="hamburger" :class="{ open: menuOpen }" @click="menuOpen = !menuOpen" :aria-label="t('common.menu')" :aria-expanded="menuOpen">
           <span></span>
           <span></span>
           <span></span>
@@ -137,7 +137,6 @@
       <div v-if="menuOpen" class="drawer">
         <div class="drawer-header">
           <img src="./image/osakamarketLOGO5.png" alt="Velcro Cat" class="drawer-logo" />
-          <button class="drawer-close" @click="menuOpen = false">✕</button>
         </div>
         <nav class="drawer-nav">
           <router-link to="/products" class="drawer-link" @click="menuOpen = false">{{ t('nav.shop') }}</router-link>
@@ -279,7 +278,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useCartStore } from './stores/cart';
 import { useAuthStore } from './stores/auth';
@@ -291,12 +290,20 @@ import LanguageSwitcher from './components/LanguageSwitcher.vue';
 import CanonicalLink from './components/CanonicalLink.vue';
 import { useWishlistStore } from './stores/wishlist';
 import { useLocalized } from './composables/useLocalized';
+import { slideIn } from './utils/motion';
 
 const { t } = useI18n();
 const { lf } = useLocalized();
 const route = useRoute();
 const isBrandPage = computed(() => route.path === '/' || route.path === '/brand' || route.path === '/about');
 const isAdminPage = computed(() => route.path.startsWith('/admin'));
+
+// 장바구니 → 결제 → 완료는 넘어가는 방향대로 화면이 들어온다
+const ORDER_FLOW = ['/cart', '/checkout', '/order-complete'];
+watch(() => route.path, (to, from) => {
+  const a = ORDER_FLOW.indexOf(from), b = ORDER_FLOW.indexOf(to);
+  if (a >= 0 && b >= 0) slideIn(document.querySelector('.v-main > :first-child'), b > a);
+}, { flush: 'post' });
 
 const cartStore = useCartStore();
 const authStore = useAuthStore();
@@ -666,7 +673,12 @@ function logout() {
   width: 22px;
   height: 2px;
   background: #111;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
+/* 줄 세 개 → X */
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* 드로어 오버레이 */
 .drawer-overlay {
@@ -684,6 +696,7 @@ function logout() {
   width: 75vw;
   max-width: 300px;
   height: 100vh;
+  overflow-y: auto;
   background: #fff;
   z-index: 201;
   display: flex;
@@ -701,16 +714,6 @@ function logout() {
   height: 60px;
   width: auto;
   object-fit: contain;
-}
-.drawer-close {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: #555;
-  cursor: pointer;
-  padding: 0;
-  width: 48px;
-  height: 48px;
 }
 .drawer-nav {
   display: flex;
@@ -795,6 +798,9 @@ function logout() {
 
 .slide-enter-active, .slide-leave-active { transition: transform 0.3s ease; }
 .slide-enter-from, .slide-leave-to { transform: translateX(-100%); }
+@media (prefers-reduced-motion: reduce) {
+  .slide-enter-active, .slide-leave-active, .hamburger span { transition: none; }
+}
 
 /* 모바일 반응형 */
 @media (max-width: 640px) {
@@ -824,6 +830,9 @@ function logout() {
     right: 0;
     z-index: 100;
   }
+  /* 메뉴가 열려도 상단 줄은 남겨서 X를 누르면 바로 닫히게 */
+  .sticky-nav.menu-open { z-index: 202; }
+  .drawer { top: 48px; height: calc(100vh - 48px); height: calc(100dvh - 48px); }
 
   .nav-desktop { display: none; }
   .hamburger { display: flex; }

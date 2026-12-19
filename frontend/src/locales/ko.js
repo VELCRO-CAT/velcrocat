@@ -202,7 +202,9 @@ export default {
     shipping: '배송비',
     free: '무료',
     total: '합계',
-    checkoutBtn: '결제하기'
+    checkoutBtn: '결제하기',
+    removed: '상품을 지웠어요',
+    undo: '되돌리기'
   },
   checkout: {
     title: '결제',

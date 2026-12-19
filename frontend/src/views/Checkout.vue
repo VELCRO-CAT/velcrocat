@@ -360,7 +360,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
+import { slideIn } from '../utils/motion';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import axios from 'axios';
@@ -378,6 +379,7 @@ const loading = ref(false);
 
 // 로그인 상태면 바로 'member', 아니면 게이트 화면에서 '비회원으로 주문하기'를 눌러야 'guest'가 됨
 const checkoutMode = ref(authStore.user ? 'member' : null);
+watch(checkoutMode, () => slideIn(document.querySelector('.checkout-page > .page-wrap')), { flush: 'post' });
 const guestPassword = ref('');
 const guestPasswordConfirm = ref('');
 

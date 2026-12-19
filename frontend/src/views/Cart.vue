@@ -21,7 +21,7 @@
           </button>
         </div>
 
-        <div class="cart-list">
+        <TransitionGroup tag="div" name="cart" class="cart-list">
           <div v-for="item in cartStore.items" :key="vk(item)" class="cart-row">
             <label class="cart-check cart-row-check">
               <input type="checkbox" :value="vk(item)" v-model="selected" />
@@ -40,7 +40,7 @@
               </div>
               <div class="cart-item-actions">
                 <div class="cart-qty-stepper">
-                  <button class="cart-qty-btn" @click="cartStore.updateQty(vk(item), item.qty - 1)">
+                  <button class="cart-qty-btn" @click="item.qty > 1 ? cartStore.updateQty(vk(item), item.qty - 1) : remove([vk(item)])">
                     <v-icon size="16">mdi-minus</v-icon>
                   </button>
                   <span class="cart-qty-num">{{ item.qty }}</span>
@@ -50,16 +50,16 @@
                 </div>
                 <div class="text-right cart-item-total">
                   <p class="font-weight-bold">₩{{ (item.price * item.qty).toLocaleString() }}</p>
-                  <button class="cart-item-remove" @click="cartStore.removeItem(vk(item))">
+                  <button class="cart-item-remove" @click="remove([vk(item)])">
                     <v-icon size="16">mdi-close</v-icon>
                   </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </TransitionGroup>
 
-        <button class="cart-clear-link" @click="cartStore.clearCart()">{{ t('cart.clearCart') }}</button>
+        <button class="cart-clear-link" @click="remove(cartStore.items.map(vk))">{{ t('cart.clearCart') }}</button>
       </v-col>
 
       <!-- 주문 요약 -->
@@ -78,12 +78,20 @@
           <div class="cart-summary-divider"></div>
           <div class="cart-summary-total">
             <span>{{ t('cart.total') }}</span>
-            <span>₩{{ cartStore.total.toLocaleString() }}</span>
+            <span>₩{{ shownTotal.toLocaleString() }}</span>
           </div>
           <button class="cart-checkout-btn" @click="checkout">{{ t('cart.checkoutBtn') }}</button>
         </div>
       </v-col>
     </v-row>
+
+    <!-- 삭제 되돌리기 -->
+    <v-snackbar :key="undoId" v-model="undoOpen" color="#222" timeout="6000" location="bottom">
+      <span style="color:#fff">{{ t('cart.removed') }}</span>
+      <template #actions>
+        <button class="cart-undo-btn" @click="undo">{{ t('cart.undo') }}</button>
+      </template>
+    </v-snackbar>
   </v-container>
 </template>
 
@@ -93,12 +101,15 @@ import { useI18n } from 'vue-i18n';
 import { useCartStore, variantKey } from '../stores/cart';
 import { useRouter } from 'vue-router';
 import { useLocalized } from '../composables/useLocalized';
+import { useCountUp } from '../composables/useCountUp';
 
 const { t } = useI18n();
 const { lf, colorName } = useLocalized();
 const cartStore = useCartStore();
 const vk = variantKey;
 const router = useRouter();
+
+const shownTotal = useCountUp(() => cartStore.total);
 
 const selected = ref([]);
 const allSelected = computed(() => cartStore.items.length > 0 && selected.value.length === cartStore.items.length);
@@ -107,9 +118,25 @@ function toggleSelectAll() {
   selected.value = allSelected.value ? [] : cartStore.items.map(vk);
 }
 
+// 지우기 전 자리를 기억해 두고, 되돌리기를 누르면 그 자리에 다시 넣는다
+let removed = [];
+const undoOpen = ref(false);
+const undoId = ref(0);
+function remove(keys) {
+  removed = cartStore.items.map((item, index) => ({ item, index })).filter(r => keys.includes(vk(r.item)));
+  keys.forEach(key => cartStore.removeItem(key));
+  selected.value = selected.value.filter(key => !keys.includes(key));
+  undoId.value++; // 연달아 지우면 표시 시간을 다시 센다
+  undoOpen.value = true;
+}
+function undo() {
+  cartStore.restoreItems(removed);
+  removed = [];
+  undoOpen.value = false;
+}
+
 function deleteSelected() {
-  selected.value.forEach(key => cartStore.removeItem(key));
-  selected.value = [];
+  remove([...selected.value]);
 }
 
 function checkout() {
@@ -234,6 +261,32 @@ function checkout() {
   margin-top: 8px;
 }
 .cart-clear-link:hover { color: #111; }
+
+/* 지우면 사라지고, 나머지는 빈자리로 올라온다 */
+.cart-list { position: relative; }
+.cart-move,
+.cart-enter-active,
+.cart-leave-active { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease; }
+.cart-enter-from,
+.cart-leave-to { opacity: 0; transform: translateX(-24px); }
+.cart-leave-active { position: absolute; left: 0; right: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .cart-move,
+  .cart-enter-active,
+  .cart-leave-active { transition: none; }
+}
+.cart-undo-btn {
+  height: 48px;
+  padding: 0 16px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 
 /* 주문 요약 */
 .cart-summary {
