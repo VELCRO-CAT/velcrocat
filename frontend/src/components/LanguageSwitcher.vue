@@ -96,16 +96,17 @@ onUnmounted(() => {
 .lang-switcher-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 9px 6px;
+  padding: 0 8px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   color: #111;
   transition: opacity 0.2s;
+  min-height: 48px;
 }
 .lang-switcher-btn:hover { opacity: 0.6; }
 .lang-switcher-current { white-space: nowrap; }
@@ -120,7 +121,7 @@ onUnmounted(() => {
   flex-direction: column;
 }
 .lang-switcher-item {
-  padding: 10px 16px;
+  padding: 0 16px;
   text-align: left;
   font-size: 12px;
   font-weight: 600;
@@ -130,6 +131,7 @@ onUnmounted(() => {
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   white-space: nowrap;
+  min-height: 48px;
 }
 .lang-switcher-item:hover { background: #f5f5f5; color: #111; }
 .lang-switcher-item.active { color: #111; font-weight: 800; background: #f5f5f5; }

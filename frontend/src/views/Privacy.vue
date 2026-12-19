@@ -118,7 +118,7 @@ const { t } = useI18n();
 .privacy-wrap {
   max-width: 800px;
   margin: 0 auto;
-  padding: 60px 24px 80px;
+  padding: 24px;
 }
 .privacy-title {
   font-size: 24px;
@@ -130,8 +130,8 @@ const { t } = useI18n();
 .privacy-date {
   font-size: 12px;
   color: #767676;
-  margin-bottom: 40px;
-  padding-bottom: 20px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
   border-bottom: 1.5px solid #111;
 }
 
@@ -142,21 +142,21 @@ const { t } = useI18n();
 }
 
 .privacy-section {
-  padding: 28px 0;
+  padding: 24px 0;
   border-bottom: 1px solid #e8e8e8;
 }
 .privacy-section h2 {
   font-size: 15px;
   font-weight: 800;
   color: #111;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   letter-spacing: -0.3px;
 }
 .privacy-section p {
   font-size: 13px;
   color: #555;
   line-height: 2;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .privacy-section ul {
   list-style: none;
@@ -181,7 +181,7 @@ const { t } = useI18n();
 .privacy-info-box {
   background: #f9f9f9;
   border: 1px solid #e8e8e8;
-  padding: 20px 24px;
+  padding: 24px;
 }
 .privacy-info-box p {
   font-size: 13px;
@@ -194,10 +194,8 @@ const { t } = useI18n();
 }
 
 .privacy-footer-info {
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1.5px solid #111;
-  text-align: center;
+  margin-top: 24px;
+  padding-top: 24px; border-top: 1.5px solid #111;
 }
 .privacy-footer-info p {
   font-size: 11px;
@@ -206,9 +204,9 @@ const { t } = useI18n();
   margin: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .privacy-wrap {
-    padding: 40px 16px 60px;
+    padding: 24px 16px;
   }
   .privacy-title {
     font-size: 20px;

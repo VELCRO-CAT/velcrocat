@@ -1,7 +1,7 @@
 <template>
   <div class="detail-page">
-    <div class="detail-wrap">
-      <v-btn variant="text" to="/products" prepend-icon="mdi-arrow-left" class="mb-6" style="color:#555">{{ t('detail.backToList') }}</v-btn>
+    <div class="detail-wrap page-wrap">
+      <v-btn variant="text" to="/products" prepend-icon="mdi-arrow-left" size="large" class="mb-2 px-0" style="color:#555">{{ t('detail.backToList') }}</v-btn>
 
       <ProductDetailSkeleton v-if="loading && showSkeleton" />
 
@@ -95,7 +95,7 @@
                 <v-icon size="20">{{ wishlistStore.isWished(product.id) ? 'mdi-heart' : 'mdi-heart-outline' }}</v-icon>
               </button>
               <button class="cart-btn hvr-sweep-to-right" @click="addToCart">
-                <v-icon size="18" class="mr-1">mdi-cart-plus</v-icon>
+                <v-icon size="18" class="mr-2">mdi-cart-plus</v-icon>
                 {{ t('detail.addToCartBtn') }}
               </button>
               <button class="buy-btn" @click="buyNow">
@@ -109,7 +109,7 @@
                 <v-icon size="20">{{ wishlistStore.isWished(product.id) ? 'mdi-heart' : 'mdi-heart-outline' }}</v-icon>
               </button>
               <button class="cart-btn cart-btn-disabled" disabled style="flex:1">
-                <v-icon size="18" class="mr-1">mdi-cart-off</v-icon>
+                <v-icon size="18" class="mr-2">mdi-cart-off</v-icon>
                 {{ t('detail.soldOutBtn') }}
               </button>
             </div>
@@ -117,7 +117,7 @@
         </div>
       </div>
 
-      <div v-else class="text-center py-12 text-grey">{{ t('detail.notFound') }}</div>
+      <div v-else class="text-center py-6 text-grey">{{ t('detail.notFound') }}</div>
     </div>
 
     <!-- 상세 설명 섹션 -->
@@ -543,20 +543,14 @@ function buyNow() {
 <style scoped>
 .detail-page { background: #fff; min-height: 80vh; }
 
-.detail-wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px 24px 60px;
-}
-
 .product-main {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  gap: 24px;
   align-items: start;
 }
 @media (max-width: 768px) {
-  .product-main { grid-template-columns: 1fr; gap: 28px; }
+  .product-main { grid-template-columns: 1fr; gap: 24px; }
 }
 
 .product-img-area {
@@ -579,8 +573,8 @@ function buyNow() {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   background: rgba(255,255,255,0.85);
   border: 1px solid #ddd;
   border-radius: 50%;
@@ -595,11 +589,11 @@ function buyNow() {
   z-index: 2;
 }
 .img-arrow:hover { background: #fff; }
-.img-arrow-left { left: 12px; }
-.img-arrow-right { right: 12px; }
+.img-arrow-left { left: 8px; }
+.img-arrow-right { right: 8px; }
 .img-dots {
   position: absolute;
-  bottom: 14px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -636,11 +630,11 @@ function buyNow() {
   font-size: 26px;
   font-weight: 900;
   color: #111;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .divider {
   border-top: 1px solid #e8e8e8;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .product-desc {
   font-size: 13px;
@@ -653,20 +647,20 @@ function buyNow() {
   color: #1a7a42;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   margin-bottom: 24px;
 }
 
 /* 옵션 선택 (컬러/사이즈) */
-.option-row { margin-bottom: 20px; }
+.option-row { margin-bottom: 24px; }
 .option-label {
   font-size: 13px;
   font-weight: 600;
   color: #333;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   letter-spacing: -0.2px;
 }
-.option-required { color: #e53e3e; margin-left: 2px; }
+.option-required { color: #e53e3e; margin-left: 0; }
 
 .color-grid {
   display: flex;
@@ -677,7 +671,7 @@ function buyNow() {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 0 16px;
   background: #fff;
   border: 1.5px solid #e0e0e0;
   border-radius: 999px;
@@ -685,6 +679,7 @@ function buyNow() {
   transition: all 0.15s;
   font-size: 12.5px;
   color: #555;
+  min-height: 48px;
 }
 .color-chip:hover { border-color: #999; }
 .color-chip.selected {
@@ -707,8 +702,8 @@ function buyNow() {
   gap: 8px;
 }
 .size-chip {
-  min-width: 50px;
-  padding: 10px 14px;
+  min-width: 56px;
+  padding: 0 16px;
   background: #fff;
   border: 1.5px solid #e0e0e0;
   border-radius: 6px;
@@ -718,6 +713,7 @@ function buyNow() {
   color: #555;
   letter-spacing: 0.5px;
   transition: all 0.15s;
+  min-height: 48px;
 }
 .size-chip:hover { border-color: #999; }
 .size-chip.selected {
@@ -732,11 +728,11 @@ function buyNow() {
   gap: 0;
   border: 1px solid #ddd;
   width: fit-content;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .qty-btn {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   background: #fff;
   border: none;
   font-size: 18px;
@@ -753,7 +749,7 @@ function buyNow() {
   color: #111;
   border-left: 1px solid #ddd;
   border-right: 1px solid #ddd;
-  line-height: 40px;
+  line-height: 48px;
 }
 
 /* 총 금액 */
@@ -780,7 +776,7 @@ function buyNow() {
   font-size: 12px;
   font-weight: 500;
   color: #767676;
-  margin-left: 4px;
+  margin-left: 8px;
 }
 
 /* 버튼 그룹 */
@@ -866,10 +862,10 @@ function buyNow() {
 /* 관련 상품 섹션 */
 .related-section {
   border-top: 1px solid #e8e8e8;
-  padding: 48px 0;
+  padding: 24px 0;
 }
 .related-inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -950,7 +946,7 @@ function buyNow() {
   font-size: 11px;
   font-weight: 500;
   color: #111;
-  padding: 8px 10px 2px;
+  padding: 8px 8px 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -959,7 +955,7 @@ function buyNow() {
   font-size: 12px;
   font-weight: 700;
   color: #111;
-  padding: 0 10px 10px;
+  padding: 0 8px 8px;
 }
 
 /* 상세 설명 섹션 */
@@ -967,14 +963,14 @@ function buyNow() {
   border-top: 1px solid #e8e8e8;
 }
 .detail-inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
 .detail-collapse {
   position: relative;
-  margin-bottom: 48px;
+  margin-bottom: 24px;
 }
 
 /* 탭 메뉴 */
@@ -984,7 +980,7 @@ function buyNow() {
 }
 .detail-tab {
   flex: 1;
-  padding: 18px 0;
+  padding: 16px 0;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -1004,7 +1000,7 @@ function buyNow() {
 
 /* 상세 콘텐츠 */
 .detail-content {
-  padding: 48px 0 64px;
+  padding: 24px 0;
 }
 
 /* 브랜드 헤더 */
@@ -1012,10 +1008,10 @@ function buyNow() {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 32px;
+  padding: 24px;
   background: #fafafa;
   border: 1px solid #eee;
-  margin-bottom: 48px;
+  margin-bottom: 24px;
 }
 .brand-header-logo {
   height: 48px;
@@ -1050,11 +1046,11 @@ function buyNow() {
   border-left: 1px solid #e0e0e0;
 }
 @media (max-width: 600px) {
-  .brand-header { flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px 20px; }
+  .brand-header { flex-direction: column; align-items: flex-start; gap: 8px; }
   .brand-header-tag {
     border-left: none;
     border-top: 1px solid #e0e0e0;
-    padding: 12px 0 0;
+    padding: 16px 0 0;
     width: 100%;
     text-align: left;
   }
@@ -1062,9 +1058,8 @@ function buyNow() {
 
 /* 상품 설명 블록 */
 .info-block {
-  text-align: center;
-  margin-bottom: 48px;
-  padding: 0 16px;
+  max-width: 700px;
+  margin: 0 auto 24px;
 }
 .info-title {
   font-size: 20px;
@@ -1077,8 +1072,7 @@ function buyNow() {
   font-size: 14px;
   color: #555;
   line-height: 2;
-  max-width: 600px;
-  margin: 0 auto;
+  margin: 0;
 }
 
 /* 상품 이미지 나열 */
@@ -1086,8 +1080,8 @@ function buyNow() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 48px;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 .info-image {
   width: 100%;
@@ -1098,7 +1092,7 @@ function buyNow() {
 
 /* 블로그식 블록 */
 .info-blocks {
-  margin-bottom: 48px;
+  margin-bottom: 24px;
 }
 .info-block-text {
   font-size: 14px;
@@ -1106,7 +1100,6 @@ function buyNow() {
   line-height: 2;
   max-width: 700px;
   margin: 0 auto 24px;
-  padding: 0 16px;
   white-space: pre-line;
 }
 .info-block-img {
@@ -1124,13 +1117,12 @@ function buyNow() {
 .care-guide {
   background: #fafafa;
   border: 1px solid #eee;
-  padding: 32px;
+  padding: 24px;
 }
 .care-title-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 24px;
 }
 .care-title {
@@ -1138,7 +1130,6 @@ function buyNow() {
   font-weight: 700;
   letter-spacing: 3px;
   color: #111;
-  text-align: center;
 }
 .care-type-badge {
   font-size: 10.5px;
@@ -1147,7 +1138,7 @@ function buyNow() {
   color: #555;
   border: 1px solid #ccc;
   border-radius: 3px;
-  padding: 2px 8px;
+  padding: 0 8px;
 }
 .care-items {
   display: grid;
@@ -1167,14 +1158,14 @@ function buyNow() {
 
 /* 배송/교환/반품 가이드 */
 .guide-section {
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 .guide-section h4 {
   font-size: 15px;
   font-weight: 700;
   color: #111;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #e8e8e8;
 }
 .guide-section ul {
@@ -1201,15 +1192,14 @@ function buyNow() {
 .return-notice {
   background: #f9f9f9;
   border: 1px solid #e8e8e8;
-  padding: 24px 28px;
-  margin-bottom: 36px;
-  text-align: center;
+  padding: 24px;
+  margin-bottom: 24px;
 }
 .return-notice-title {
   font-size: 16px;
   font-weight: 800;
   color: #111;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .return-notice-desc {
   font-size: 13px;
@@ -1226,7 +1216,7 @@ function buyNow() {
 .guide-table th {
   background: #f9f9f9;
   border: 1px solid #e8e8e8;
-  padding: 10px 14px;
+  padding: 8px 16px;
   text-align: left;
   color: #333;
   font-weight: 600;
@@ -1235,7 +1225,7 @@ function buyNow() {
 }
 .guide-table td {
   border: 1px solid #e8e8e8;
-  padding: 10px 14px;
+  padding: 8px 16px;
   color: #555;
   line-height: 1.6;
 }
@@ -1244,13 +1234,13 @@ function buyNow() {
 .guide-notice {
   background: #fafafa;
   border: 1px solid #e8e8e8;
-  padding: 20px 24px;
+  padding: 24px;
   margin-top: 16px;
 }
 .guide-notice h4 {
   border-bottom: none;
   padding-bottom: 0;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .notice-list li {
   font-size: 12px;
@@ -1279,7 +1269,7 @@ function buyNow() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 20px 16px;
+  padding: 8px 8px 8px 24px;
 }
 .added-title {
   font-size: 16px;
@@ -1293,12 +1283,16 @@ function buyNow() {
   cursor: pointer;
   color: #666;
   display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
 }
 .added-close:hover { color: #111; }
 .added-item {
   display: flex;
-  gap: 12px;
-  padding: 0 20px 20px;
+  gap: 8px;
+  padding: 0 24px 24px;
   border-bottom: 1px solid #eee;
 }
 .added-item-img {
@@ -1314,18 +1308,18 @@ function buyNow() {
   font-size: 13.5px;
   font-weight: 500;
   color: #111;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   line-height: 1.4;
 }
 .added-item-opt {
   font-size: 12px;
   color: #767676;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
 }
 .added-item-qty {
   font-size: 12px;
   color: #767676;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
 }
 .added-item-price {
   font-size: 14px;
@@ -1336,7 +1330,7 @@ function buyNow() {
 .added-actions {
   display: flex;
   gap: 8px;
-  padding: 20px;
+  padding: 24px;
 }
 .added-btn {
   flex: 1;
@@ -1371,27 +1365,30 @@ function buyNow() {
   .added-actions { margin-top: auto; }
 }
 
+@media (max-width: 640px) {
+  .related-inner,
+  .detail-inner { padding: 0 16px; }
+}
 @media (max-width: 768px) {
   .guide-table th {
     width: 100px;
     font-size: 12px;
-    padding: 8px 10px;
+    padding: 8px;
   }
   .guide-table td {
     font-size: 12px;
-    padding: 8px 10px;
+    padding: 8px;
   }
-  .return-notice {
-    padding: 16px 20px;
+  .return-notice,
+  .guide-notice,
+  .care-guide {
+    padding: 16px;
   }
   .care-items {
     grid-template-columns: repeat(2, 1fr);
   }
   .brand-header {
-    padding: 16px 20px;
-  }
-  .detail-content {
-    padding: 32px 0 48px;
+    padding: 16px;
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <v-container style="max-width:520px" class="py-16 text-center">
+  <v-container class="page-wrap" style="max-width:568px">
     <!-- 체크아웃과 이어지는 3단계 표시 -->
     <div class="oc-steps">
       <div class="oc-step done">
@@ -22,17 +22,17 @@
     </div>
 
     <!-- 확인 중 -->
-    <div v-if="phase === 'checking'" class="py-8">
-      <v-progress-circular indeterminate color="#111" size="48" class="mb-5" />
+    <div v-if="phase === 'checking'">
+      <v-progress-circular indeterminate color="#111" size="48" class="mb-6" />
       <h1 class="text-h6 font-weight-bold mb-2">결제 확인 중입니다</h1>
       <p class="text-body-2 text-grey-darken-1">잠시만 기다려 주세요. 결제 결과를 확인하고 있어요.</p>
     </div>
 
     <!-- 무통장입금 안내 -->
-    <div v-else-if="phase === 'bankTransfer'" class="py-8 text-left">
-      <p class="text-caption text-center text-grey mb-2" style="letter-spacing:4px">BANK TRANSFER</p>
-      <h1 class="text-h6 font-weight-bold text-center mb-2">무통장입금 안내</h1>
-      <p class="text-body-2 text-grey-darken-1 text-center mb-6">아래 계좌로 입금해주시면, 확인 후 배송이 시작됩니다.</p>
+    <div v-else-if="phase === 'bankTransfer'">
+      <p class="text-caption text-grey mb-2" style="letter-spacing:4px">BANK TRANSFER</p>
+      <h1 class="text-h6 font-weight-bold mb-2">무통장입금 안내</h1>
+      <p class="text-body-2 text-grey-darken-1 mb-6">아래 계좌로 입금해주시면, 확인 후 배송이 시작됩니다.</p>
 
       <div class="bank-info-card">
         <div class="bank-info-row">
@@ -60,13 +60,13 @@
         </div>
       </div>
 
-      <p v-if="copied" class="text-caption text-center text-green-darken-2 mt-3">계좌번호가 복사되었습니다</p>
+      <p v-if="copied" class="text-caption text-green-darken-2 mt-4">계좌번호가 복사되었습니다</p>
 
-      <div class="d-flex flex-column align-center ga-3 mt-6">
+      <div class="d-flex flex-column ga-2 mt-6">
         <template v-if="order.depositNotified">
           <p class="text-body-2 text-green-darken-2 font-weight-bold">입금완료 알림을 보냈습니다. 확인 후 배송이 준비됩니다.</p>
         </template>
-        <v-btn v-else color="#111" variant="flat" size="large" :loading="notifying" @click="handleNotifyDeposit" class="w-100" style="max-width:320px">
+        <v-btn v-else color="#111" variant="flat" size="large" :loading="notifying" @click="handleNotifyDeposit">
           입금완료
         </v-btn>
         <v-btn variant="outlined" color="#111" size="large" :to="order?.isGuest ? '/order-lookup' : '/mypage'">주문 내역 확인</v-btn>
@@ -74,44 +74,44 @@
     </div>
 
     <!-- 결제 완료 -->
-    <div v-else-if="phase === 'paid'" class="py-8">
+    <div v-else-if="phase === 'paid'">
       <v-icon size="72" color="green-darken-2" class="mb-4">mdi-check-circle</v-icon>
       <h1 class="text-h5 font-weight-bold mb-2">결제가 완료되었습니다</h1>
       <p class="text-caption text-grey mb-4" style="letter-spacing:4px">ORDER COMPLETE</p>
       <p class="text-body-1 text-grey-darken-1 mb-2">주문해 주셔서 감사합니다.</p>
-      <p v-if="order" class="text-body-2 text-grey mb-8">
+      <p v-if="order" class="text-body-2 text-grey mb-6">
         주문번호 {{ order.orderNo }} · ₩{{ Number(order.total).toLocaleString() }}
       </p>
-      <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-4">
+      <div class="d-flex flex-column flex-sm-row ga-2 mt-4">
         <v-btn variant="outlined" color="#111" size="large" :to="order?.isGuest ? '/order-lookup' : '/mypage'">주문 내역 확인</v-btn>
         <v-btn variant="outlined" color="#111" size="large" to="/products">쇼핑 계속하기</v-btn>
       </div>
     </div>
 
     <!-- 결제 미완료 -->
-    <div v-else-if="phase === 'failed'" class="py-8">
+    <div v-else-if="phase === 'failed'">
       <v-icon size="72" color="grey-darken-1" class="mb-4">mdi-close-circle-outline</v-icon>
       <h1 class="text-h5 font-weight-bold mb-2">결제가 완료되지 않았습니다</h1>
-      <p class="text-body-1 text-grey-darken-1 mb-8">
+      <p class="text-body-1 text-grey-darken-1 mb-6">
         결제가 정상적으로 처리되지 않아 주문이 접수되지 않았습니다.<br>
         장바구니는 그대로 남아있으니 다시 시도해 주세요.
       </p>
-      <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-4">
+      <div class="d-flex flex-column flex-sm-row ga-2 mt-4">
         <v-btn variant="outlined" color="#111" size="large" to="/checkout">다시 결제하기</v-btn>
         <v-btn variant="outlined" color="#111" size="large" to="/cart">장바구니로 이동</v-btn>
       </div>
     </div>
 
     <!-- 확인 지연 (결제는 됐을 수 있으나 아직 확정 안 됨 — 절대 주문을 지우지 않는다) -->
-    <div v-else class="py-8">
+    <div v-else>
       <v-icon size="72" color="orange-darken-2" class="mb-4">mdi-clock-alert-outline</v-icon>
       <h1 class="text-h5 font-weight-bold mb-2">결제 확인이 지연되고 있습니다</h1>
-      <p class="text-body-1 text-grey-darken-1 mb-8">
+      <p class="text-body-1 text-grey-darken-1 mb-6">
         결제는 진행되었을 수 있으나 시스템에서 아직 확정되지 않았습니다.<br>
         <strong>다시 결제하지 마시고</strong>, 잠시 후 마이페이지에서 확인해 주시거나<br>
         고객센터로 주문번호({{ route.query.orderNo }})를 문의해 주세요.
       </p>
-      <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-4">
+      <div class="d-flex flex-column flex-sm-row ga-2 mt-4">
         <v-btn variant="outlined" color="#111" size="large" to="/mypage">마이페이지 확인</v-btn>
         <v-btn variant="outlined" color="#111" size="large" to="/contact">고객센터 문의</v-btn>
       </div>
@@ -218,10 +218,9 @@ async function copyAccount() {
 <style scoped>
 .oc-steps {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 40px;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 .oc-step {
   display: flex;
@@ -256,13 +255,13 @@ async function copyAccount() {
 
 .bank-info-card {
   border: 1px solid rgba(0,0,0,0.1);
-  padding: 20px 22px;
+  padding: 8px 24px;
 }
 .bank-info-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0;
+  padding: 16px 0;
   border-bottom: 1px solid rgba(0,0,0,0.08);
   font-size: 14px;
 }
@@ -275,7 +274,7 @@ async function copyAccount() {
   align-items: center;
   gap: 8px;
 }
-.bank-info-total { padding-top: 14px; }
+.bank-info-total { padding-top: 16px; }
 .bank-info-total .bank-info-value { font-size: 18px; font-weight: 800; }
 .bank-copy-btn {
   font-size: 11px;
@@ -286,11 +285,13 @@ async function copyAccount() {
   border: none;
   cursor: pointer;
   padding: 0;
+  min-height: 48px;
+  margin: -16px 0;
 }
 .bank-copy-btn:hover { color: #111; }
 
 @media (max-width: 600px) {
-  .oc-steps { gap: 6px; }
+  .bank-info-card { padding: 0 16px; }
   .oc-step-divider { width: 24px; }
   .oc-step span:not(.oc-step-num) { font-size: 11px; }
 }

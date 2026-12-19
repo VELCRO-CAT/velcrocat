@@ -228,7 +228,7 @@
             <h4>{{ t('footer.returnTitle') }}</h4>
             <p class="footer-info">{{ t('footer.returnAddressLabel') }}</p>
             <p class="footer-info">{{ t('footer.returnAddress') }}</p>
-            <p class="footer-info" style="margin-top:12px">{{ t('footer.returnPeriod') }}</p>
+            <p class="footer-info" style="margin-top:8px">{{ t('footer.returnPeriod') }}</p>
           </div>
           <!-- 상점 메뉴 -->
           <div class="footer-col">
@@ -348,7 +348,7 @@ function logout() {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px 0 16px;
+  padding: 24px 0 16px;
   border-bottom: 1px solid #e0e0e0;
 }
 .logo-link {
@@ -381,7 +381,7 @@ function logout() {
   letter-spacing: 14px;
   color: #111;
   margin-top: -4px;
-  padding-left: 14px;
+  padding-left: 16px;
 }
 
 /* 고정 네비게이션 바 */
@@ -404,7 +404,7 @@ function logout() {
 }
 .nav-link {
   display: inline-block;
-  padding: 9px 16px;
+  padding: 16px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -429,16 +429,15 @@ function logout() {
 /* 언어 전환 + 찜 + 카트 그룹 (우측 고정) */
 .nav-right-group {
   position: absolute;
-  right: 16px;
+  right: 8px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 0;
 }
 .nav-wish {
   position: relative;
   display: flex;
   align-items: center;
-  padding: 9px 0;
 }
 .nav-wish-btn {
   background: none;
@@ -448,6 +447,9 @@ function logout() {
   display: flex;
   align-items: center;
   transition: opacity 0.2s;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
 }
 .nav-wish-btn:hover { opacity: 0.5; }
 
@@ -469,7 +471,7 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: 16px 16px;
   border-bottom: 1px solid #e8e8e8;
   font-size: 13px;
   font-weight: 800;
@@ -481,7 +483,7 @@ function logout() {
   color: #767676;
 }
 .wish-empty {
-  padding: 40px 16px;
+  padding: 24px 16px;
   text-align: center;
   font-size: 12px;
   color: #767676;
@@ -501,9 +503,9 @@ function logout() {
 .wish-item-link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex: 1;
-  padding: 12px 16px;
+  padding: 16px 16px;
   text-decoration: none;
   color: #111;
   min-width: 0;
@@ -526,7 +528,7 @@ function logout() {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 .wish-item-price {
   font-size: 12px;
@@ -537,9 +539,11 @@ function logout() {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 8px 12px;
+  padding: 0;
   flex-shrink: 0;
   transition: opacity 0.15s;
+  width: 48px;
+  height: 48px;
 }
 .wish-item-remove:hover { opacity: 0.5; }
 
@@ -548,7 +552,9 @@ function logout() {
   align-items: center;
   color: #111;
   text-decoration: none;
-  padding: 9px 0;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
 }
 .nav-cart:hover { opacity: 0.5; }
 
@@ -581,7 +587,7 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
+  padding: 16px 24px;
   cursor: pointer;
   white-space: nowrap;
   font-size: 12px;
@@ -597,7 +603,7 @@ function logout() {
 }
 .cat-gender-arrow {
   font-size: 10px;
-  margin-left: 10px;
+  margin-left: 8px;
   opacity: 0.5;
 }
 .cat-gender:hover .cat-gender-arrow,
@@ -612,11 +618,11 @@ function logout() {
   flex-shrink: 0;
   max-height: 420px;
   overflow-y: auto;
-  padding: 6px 0;
+  padding: 8px 0;
 }
 .cat-sub-link {
   display: block;
-  padding: 10px 24px;
+  padding: 8px 24px;
   font-size: 12px;
   color: #444;
   text-decoration: none;
@@ -627,13 +633,12 @@ function logout() {
 .cat-sub-link:hover {
   background: #f5f5f5;
   color: #111;
-  padding-left: 30px;
 }
 .cat-sub-all {
   font-weight: 700;
   border-top: 1px solid #eee;
-  margin-top: 4px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
   color: #111;
 }
 /* 서브카테고리 슬라이드 트랜지션 */
@@ -689,7 +694,7 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 16px 16px;
+  padding: 16px;
   border-bottom: 1px solid #e8e8e8;
 }
 .drawer-logo {
@@ -703,7 +708,9 @@ function logout() {
   font-size: 18px;
   color: #555;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 0;
+  width: 48px;
+  height: 48px;
 }
 .drawer-nav {
   display: flex;
@@ -712,7 +719,7 @@ function logout() {
 }
 .drawer-link {
   display: block;
-  padding: 16px 24px;
+  padding: 16px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2.5px;
@@ -739,15 +746,15 @@ function logout() {
 }
 .drawer-arrow.open { transform: rotate(90deg); }
 .drawer-cat-section {
-  padding-left: 12px;
+  padding-left: 16px;
 }
-.drawer-cat-group { margin-bottom: 2px; }
+.drawer-cat-group { margin-bottom: 0; }
 .drawer-cat-gender {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 12px 24px;
+  padding: 16px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -762,22 +769,24 @@ function logout() {
   padding-left: 16px;
 }
 .drawer-cat-item {
-  display: block;
-  padding: 10px 24px;
+  display: flex;
+  padding: 0 16px;
   font-size: 11px;
   color: #555;
   text-decoration: none;
   letter-spacing: 0.5px;
+  align-items: center;
+  min-height: 48px;
 }
 .drawer-cat-item:hover { background: #f5f5f5; color: #111; }
-.drawer-link.router-link-active { border-left: 3px solid #111; padding-left: 21px; }
+.drawer-link.router-link-active { box-shadow: inset 3px 0 #111; }
 .drawer-divider {
   height: 1px;
   background: #e8e8e8;
-  margin: 8px 24px;
+  margin: 8px 16px;
 }
 .drawer-lang {
-  padding: 4px 24px 12px;
+  padding: 8px;
 }
 
 /* 트랜지션 애니메이션 */
@@ -795,7 +804,7 @@ function logout() {
   }
   .logo-cat {
     height: 50px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .logo-text {
     font-size: 30px;
@@ -804,7 +813,7 @@ function logout() {
   .logo-sub {
     font-size: 13px;
     letter-spacing: 12px;
-    padding-left: 12px;
+    padding-left: 16px;
   }
 
   /* 네비바 최상단 고정 */
@@ -838,35 +847,35 @@ function logout() {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.18);
 }
 
 /* 푸터 */
 .site-footer {
   background: #fff;
-  padding: 48px 24px 24px;
+  padding: 24px;
   border-top: 1px solid #ddd;
 }
 .footer-inner {
-  max-width: 1200px;
+  max-width: 1152px;
   margin: 0 auto;
 }
 .footer-cols {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 32px;
-  padding-bottom: 36px;
+  gap: 24px;
+  padding-bottom: 24px;
   border-bottom: 1px solid #e0e0e0;
 }
 .footer-col h4 {
   font-size: 14px;
   font-weight: 800;
   color: #111;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   letter-spacing: 0.5px;
 }
 .footer-phone {
@@ -895,12 +904,12 @@ function logout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 20px;
+  padding-top: 24px;
 }
 .footer-bottom-brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .footer-logo {
   height: 28px;
@@ -936,19 +945,33 @@ function logout() {
   }
   .footer-bottom {
     flex-direction: column;
-    gap: 12px;
-    text-align: center;
+    align-items: flex-start;
+    gap: 8px;
   }
+}
+@media (max-width: 640px) {
+  .site-footer { padding: 24px 16px; }
 }
 @media (max-width: 480px) {
   .footer-cols {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 24px;
   }
 }
 </style>
 
 <style>
+/* 쇼핑몰 화면 공통 폭: 화면마다 왼쪽 시작 줄이 같게. 여백은 8 · 16 · 24만 사용 */
+.page-wrap.page-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.page-wrap .v-btn.v-btn--size-large { height: 48px; }
+@media (max-width: 640px) {
+  .page-wrap.page-wrap { padding: 24px 16px; }
+}
 .nav-link.hvr-underline-from-center::before {
   background: #111 !important;
 }
@@ -966,8 +989,8 @@ html:has(.about-active) {
   .v-main.mobile-body-offset {
     padding-top: 48px !important;
   }
-  /* 로고 영역이 이미 네비바 높이를 비워두므로 상품 목록에선 중복 여백 제거 */
-  .v-main.mobile-body-offset:has(.products-page) {
+  /* 로고 영역이 이미 네비바 높이를 비워두므로 중복 여백 제거 */
+  .logo-section ~ .v-main.mobile-body-offset {
     padding-top: 0 !important;
   }
 }

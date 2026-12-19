@@ -58,12 +58,12 @@ onMounted(() => {
   margin: 0 auto;
   background: #111;
   color: #fff;
-  padding: 18px 20px;
+  padding: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
 }
 .cookie-text {
@@ -87,12 +87,13 @@ onMounted(() => {
 .cookie-btn {
   font-size: 12px;
   font-weight: 700;
-  padding: 10px 18px;
+  padding: 0 16px;
   cursor: pointer;
   border: 1px solid #fff;
   background: transparent;
   color: #fff;
   transition: background 0.2s, color 0.2s;
+  min-height: 48px;
 }
 .cookie-btn-accept {
   background: #fff;

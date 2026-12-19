@@ -1,5 +1,5 @@
 <template>
-  <div class="notfound-page">
+  <div class="notfound-page page-wrap">
     <p class="notfound-code">404</p>
     <h1 class="notfound-title">{{ t('notFound.title') }}</h1>
     <p class="notfound-desc">{{ t('notFound.desc') }}</p>
@@ -18,10 +18,8 @@ const { t } = useI18n();
   min-height: 60vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  text-align: center;
-  padding: 80px 24px;
 }
 .notfound-code {
   font-size: 72px;
@@ -39,11 +37,11 @@ const { t } = useI18n();
 .notfound-desc {
   font-size: 13px;
   color: #777;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .notfound-btn {
   display: inline-block;
-  padding: 14px 32px;
+  padding: 16px 24px;
   border: 1.5px solid #111;
   color: #111;
   font-size: 13px;

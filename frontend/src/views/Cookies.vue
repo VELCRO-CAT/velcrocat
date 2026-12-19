@@ -56,20 +56,20 @@ const { t } = useI18n();
 
 <style scoped>
 .privacy-page { background: #fff; min-height: 80vh; }
-.privacy-wrap { max-width: 800px; margin: 0 auto; padding: 60px 24px 80px; }
+.privacy-wrap { max-width: 800px; margin: 0 auto; padding: 24px; }
 .privacy-title { font-size: 24px; font-weight: 900; color: #111; letter-spacing: -0.5px; margin-bottom: 8px; }
-.privacy-date { font-size: 12px; color: #767676; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1.5px solid #111; }
+.privacy-date { font-size: 12px; color: #767676; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1.5px solid #111; }
 .privacy-content { display: flex; flex-direction: column; gap: 0; }
-.privacy-section { padding: 28px 0; border-bottom: 1px solid #e8e8e8; }
-.privacy-section h2 { font-size: 15px; font-weight: 800; color: #111; margin-bottom: 14px; letter-spacing: -0.3px; }
-.privacy-section p { font-size: 13px; color: #555; line-height: 2; margin-bottom: 12px; }
+.privacy-section { padding: 24px 0; border-bottom: 1px solid #e8e8e8; }
+.privacy-section h2 { font-size: 15px; font-weight: 800; color: #111; margin-bottom: 16px; letter-spacing: -0.3px; }
+.privacy-section p { font-size: 13px; color: #555; line-height: 2; margin-bottom: 8px; }
 .privacy-section ul { list-style: none; padding: 0; margin: 0; }
 .privacy-section li { font-size: 13px; color: #555; line-height: 2; padding-left: 16px; position: relative; }
 .privacy-section li::before { content: '·'; position: absolute; left: 0; color: #767676; font-weight: 700; }
-.privacy-footer-info { margin-top: 40px; padding-top: 24px; border-top: 1.5px solid #111; text-align: center; }
+.privacy-footer-info { margin-top: 24px; padding-top: 24px; border-top: 1.5px solid #111; }
 .privacy-footer-info p { font-size: 11px; color: #767676; line-height: 1.8; margin: 0; }
-@media (max-width: 768px) {
-  .privacy-wrap { padding: 40px 16px 60px; }
+@media (max-width: 640px) {
+  .privacy-wrap { padding: 24px 16px; }
   .privacy-title { font-size: 20px; }
 }
 </style>

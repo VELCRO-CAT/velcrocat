@@ -154,11 +154,11 @@ async function submit() {
 .contact-page {
   background: #fff;
   min-height: 80vh;
+  --edge: 24px;
 }
 
 .page-header {
-  text-align: center;
-  padding: 72px 24px 56px;
+  padding: 24px max(var(--edge), calc((100% - 640px) / 2 + var(--edge)));
   border-bottom: 1px solid #e0e0e0;
 }
 .page-label {
@@ -167,7 +167,7 @@ async function submit() {
   font-weight: 700;
   letter-spacing: 4px;
   color: #767676;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 .page-title {
   font-size: 28px;
@@ -186,15 +186,14 @@ async function submit() {
 .form-wrap {
   max-width: 640px;
   margin: 0 auto;
-  padding: 64px 24px 80px;
+  padding: 24px var(--edge);
 }
 
 .success-box {
-  text-align: center;
-  padding: 40px 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
 }
 .success-box h2 {
@@ -213,7 +212,7 @@ async function submit() {
 .contact-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .type-grid {
@@ -224,13 +223,14 @@ async function submit() {
 .type-btn {
   border: 1px solid #ddd;
   background: #fff;
-  padding: 8px 16px;
+  padding: 0 16px;
   font-size: 12px;
   color: #555;
   cursor: pointer;
   letter-spacing: 0.3px;
   transition: all 0.15s;
   font-family: inherit;
+  min-height: 48px;
 }
 .type-btn:hover { border-color: #111; color: #111; }
 .type-btn.active { background: #111; color: #fff; border-color: #111; }
@@ -240,8 +240,11 @@ async function submit() {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
+@media (max-width: 640px) {
+  .contact-page { --edge: 16px; }
+}
 @media (max-width: 480px) {
-  .field-group { grid-template-columns: 1fr; }
+  .field-group { grid-template-columns: 1fr; gap: 24px; }
 }
 .field {
   display: flex;
@@ -254,13 +257,13 @@ async function submit() {
   letter-spacing: 2px;
   color: #555;
 }
-.required { color: #c00; margin-left: 2px; }
+.required { color: #c00; margin-left: 0; }
 .optional { color: #aaa; font-weight: 400; letter-spacing: 0; font-size: 10px; }
 
 .field input,
 .field textarea {
   border: 1px solid #ddd;
-  padding: 12px 14px;
+  padding: 16px;
   font-size: 13px;
   color: #111;
   outline: none;
@@ -268,6 +271,7 @@ async function submit() {
   font-family: inherit;
   transition: border-color 0.2s;
   background: #fff;
+  min-height: 48px;
 }
 .field input:focus,
 .field textarea:focus {
@@ -283,13 +287,13 @@ async function submit() {
   background: #fff;
   color: #111;
   border: 1px solid #111;
-  padding: 15px;
+  padding: 0 24px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
-  margin-top: 4px;
+  min-height: 48px;
 }
 .submit-btn:hover:not(:disabled) { background: #111; color: #fff; }
 .submit-btn:disabled { background: #fff; color: #aaa; border-color: #ddd; cursor: not-allowed; }

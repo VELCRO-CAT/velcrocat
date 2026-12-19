@@ -519,7 +519,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 24px 48px;
-  gap: 20px;
+  gap: 24px;
   background: transparent;
   backdrop-filter: none;
   transition: background 0.3s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -570,12 +570,12 @@ onUnmounted(() => {
 .brand-nav-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 24px;
   flex-shrink: 0;
 }
 .brand-nav-main {
   display: flex;
-  gap: 20px;
+  gap: 24px;
   flex-shrink: 0;
 }
 .brand-nav-main a {
@@ -592,7 +592,7 @@ onUnmounted(() => {
 .brand-nav-sub {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border-left: 1px solid rgba(255,255,255,0.15);
   padding-left: 16px;
 }
@@ -614,7 +614,7 @@ onUnmounted(() => {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 .brand-nav-btns :deep(.lang-switcher-btn) { color: #fff; }
 .brand-nav.nav-light .brand-nav-btns :deep(.lang-switcher-btn) { color: #111; }
@@ -627,8 +627,8 @@ onUnmounted(() => {
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 22px 14px 18px;
+  gap: 16px;
+  padding: 0 24px;
   background: rgba(0,0,0,0.45);
   border: 1.5px solid rgba(255,255,255,0.5);
   border-radius: 999px;
@@ -640,6 +640,7 @@ onUnmounted(() => {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
+  min-height: 48px;
 }
 .hero-sound-btn:hover {
   background: #fff;
@@ -687,8 +688,8 @@ onUnmounted(() => {
 @media (max-width: 600px) {
   .hero-sound-btn {
     bottom: 24px;
-    left: 20px;
-    padding: 12px 18px 12px 14px;
+    left: 16px;
+    padding: 0 16px;
     font-size: 13px;
     letter-spacing: 1px;
   }
@@ -696,8 +697,8 @@ onUnmounted(() => {
 }
 
 .nav-btn {
-  display: inline-block;
-  padding: 10px 24px;
+  display: inline-flex;
+  padding: 0 24px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -705,6 +706,9 @@ onUnmounted(() => {
   border: 1px solid rgba(255,255,255,0.3);
   color: #fff;
   transition: all 0.2s;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
 }
 .nav-btn:hover {
   background: #fff;
@@ -742,7 +746,7 @@ onUnmounted(() => {
   letter-spacing: 4px;
   text-transform: uppercase;
   color: #767676;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .section-title {
   font-size: 38px;
@@ -810,8 +814,8 @@ onUnmounted(() => {
   text-transform: uppercase;
   color: #888;
   border: 1px solid #333;
-  padding: 8px 20px;
-  margin-bottom: 32px;
+  padding: 8px 24px;
+  margin-bottom: 24px;
 }
 .hero-title {
   font-size: 72px;
@@ -844,7 +848,7 @@ onUnmounted(() => {
   height: 126px;
   width: auto;
   object-fit: contain;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .hero-wordmark-text {
   display: flex;
@@ -874,9 +878,9 @@ onUnmounted(() => {
 }
 .hero-btns {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   justify-content: center;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 .hero-reveal-4 {
   transition-delay: 1.2s;
@@ -884,7 +888,7 @@ onUnmounted(() => {
 /* 마키 텍스트 */
 .marquee-section {
   background: #fff;
-  padding: 28px 0;
+  padding: 24px 0;
   overflow: hidden;
   white-space: nowrap;
   border-top: 1px solid #eee;
@@ -899,7 +903,7 @@ onUnmounted(() => {
   font-weight: 800;
   letter-spacing: 6px;
   color: #111;
-  padding: 0 12px;
+  padding: 0 16px;
 }
 .dot {
   display: inline-block;
@@ -908,7 +912,7 @@ onUnmounted(() => {
   background: #ccc;
   border-radius: 50%;
   vertical-align: middle;
-  margin: 0 20px;
+  margin: 0 24px;
 }
 @keyframes marquee {
   0% { transform: translateX(0); }
@@ -977,7 +981,7 @@ onUnmounted(() => {
   max-height: 180px;
   width: auto;
   object-fit: contain;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .parallax-logo {
   height: 80vh;
@@ -1018,7 +1022,7 @@ onUnmounted(() => {
   letter-spacing: 5px;
   color: #767676;
   text-transform: uppercase;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .parallax-title {
   font-size: 42px;
@@ -1139,14 +1143,14 @@ onUnmounted(() => {
 .feature-item {
   position: relative;
   display: flex;
-  gap: 28px;
-  padding: 32px 0;
+  gap: 24px;
+  padding: 24px 0;
   cursor: default;
 }
 .feature-num {
   flex-shrink: 0;
   min-width: 22px;
-  padding-top: 5px;
+  padding-top: 8px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 2px;
@@ -1166,7 +1170,7 @@ onUnmounted(() => {
 .feature-item h3 {
   font-size: 18px;
   font-weight: 700;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   letter-spacing: 1px;
 }
 .feature-item p {
@@ -1233,18 +1237,18 @@ onUnmounted(() => {
   font-weight: 300;
   color: #fff;
   line-height: 1.2;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   letter-spacing: 2px;
 }
 .second-hero-desc {
   font-size: 15px;
   line-height: 1.8;
   color: rgba(255,255,255,0.8);
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 .second-hero-btn {
-  display: inline-block;
-  padding: 14px 40px;
+  display: inline-flex;
+  padding: 0 24px;
   border: 1px solid #fff;
   color: #fff;
   font-size: 13px;
@@ -1252,6 +1256,9 @@ onUnmounted(() => {
   letter-spacing: 3px;
   text-decoration: none;
   transition: all 0.3s;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
 }
 .second-hero-btn:hover {
   background: #fff;
@@ -1259,7 +1266,7 @@ onUnmounted(() => {
 }
 .second-hero-actions {
   display: flex;
-  gap: 16px;
+  gap: 8px;
   justify-content: center;
   flex-wrap: wrap;
 }
@@ -1285,10 +1292,10 @@ onUnmounted(() => {
     background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 50%, rgba(0,0,0,0.5) 100%);
     pointer-events: none;
   }
-  .second-hero-title { font-size: 28px; margin-bottom: 14px; }
-  .second-hero-desc { font-size: 13px; margin-bottom: 28px; }
-  .second-hero-actions { flex-direction: column; align-items: center; gap: 10px; }
-  .second-hero-actions .second-hero-btn { width: 200px; padding: 14px 0; font-size: 13px; letter-spacing: 2px; text-align: center; }
+  .second-hero-title { font-size: 28px; margin-bottom: 16px; }
+  .second-hero-desc { font-size: 13px; margin-bottom: 24px; }
+  .second-hero-actions { flex-direction: column; align-items: center; gap: 8px; }
+  .second-hero-actions .second-hero-btn { width: 200px; padding: 0 16px; font-size: 13px; letter-spacing: 2px; text-align: center; }
 }
 
 
@@ -1296,7 +1303,7 @@ onUnmounted(() => {
 .pickup { max-width: 1200px; }
 .pickup-header {
   text-align: center;
-  margin-bottom: 48px;
+  margin-bottom: 24px;
 }
 .pickup-sub {
   font-size: 13px;
@@ -1306,7 +1313,7 @@ onUnmounted(() => {
 .pickup-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 24px;
 }
 .pickup-card {
   text-decoration: none;
@@ -1318,7 +1325,7 @@ onUnmounted(() => {
   aspect-ratio: 1/1;
   overflow: hidden;
   background: #f5f5f5;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1334,7 +1341,7 @@ onUnmounted(() => {
 .pickup-name {
   font-size: 13px;
   font-weight: 600;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
   line-height: 1.4;
 }
 .pickup-price {
@@ -1343,11 +1350,11 @@ onUnmounted(() => {
 }
 .pickup-more {
   text-align: center;
-  margin-top: 40px;
+  margin-top: 24px;
 }
 .btn-outline {
-  display: inline-block;
-  padding: 14px 40px;
+  display: inline-flex;
+  padding: 0 24px;
   border: 1px solid #111;
   color: #111;
   font-size: 13px;
@@ -1355,6 +1362,9 @@ onUnmounted(() => {
   letter-spacing: 2px;
   text-decoration: none;
   transition: background 0.2s, color 0.2s;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
 }
 .btn-outline:hover { background: #111; color: #fff; }
 
@@ -1368,7 +1378,7 @@ onUnmounted(() => {
 }
 .instore-location.visible { opacity: 1; transform: translateY(0); }
 .instore-location:last-child { margin-bottom: 0; }
-.instore-location-header { text-align: center; margin-bottom: 28px; }
+.instore-location-header { text-align: center; margin-bottom: 24px; }
 .instore-location-name {
   display: inline-block;
   font-size: 14px;
@@ -1381,7 +1391,7 @@ onUnmounted(() => {
 /* 갤러리 월: 2열 액자형 스태거드 배치 */
 .instore-gallery {
   display: flex;
-  gap: 28px;
+  gap: 24px;
   align-items: flex-start;
 }
 .instore-col {
@@ -1393,7 +1403,7 @@ onUnmounted(() => {
 .instore-col-offset { margin-top: 48px; }
 .instore-frame {
   background: #fff;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid #ebebeb;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.07);
   opacity: 0;
@@ -1416,7 +1426,7 @@ onUnmounted(() => {
 /* 브랜드 푸터 */
 .brand-footer {
   background: #111;
-  padding: 48px 32px 32px;
+  padding: 48px 24px 24px;
   margin-top: 0;
   position: relative;
   z-index: 100;
@@ -1431,7 +1441,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .footer-logo img { height: 80px; }
 .footer-logo span {
@@ -1456,13 +1466,13 @@ onUnmounted(() => {
 .footer-nav a:hover { color: #fff; }
 .footer-sub {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   justify-content: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .footer-biz {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .footer-biz p {
   font-size: 13px;
@@ -1480,15 +1490,15 @@ onUnmounted(() => {
   .parallax-logo { height: 50vh; }
   .parallax-title { font-size: 28px; }
   .parallax-desc { font-size: 16px; }
-  .parallax-card { padding: 60px 20px; }
+  .parallax-card { padding: 60px 24px; }
   .parallax-spacer { height: 80vh; }
   .brand-nav {
-    padding: 14px 20px;
+    padding: 16px 24px;
     flex-wrap: nowrap;
   }
   .brand-nav-logo {
     margin-left: 0;
-    gap: 6px;
+    gap: 8px;
   }
   .brand-nav-logo img { height: 22px; }
   .brand-nav-name { font-size: 13px; letter-spacing: 1px; }
@@ -1525,7 +1535,7 @@ onUnmounted(() => {
   .story-desc { font-size: 16px; }
   .section { padding: 60px 16px; }
   .values { padding-top: 96px; padding-bottom: 96px; }
-  .values-label { margin-bottom: 28px; }
+  .values-label { margin-bottom: 24px; }
   .values-manifesto { font-size: 21px; line-height: 1.9; }
   .features-layout {
     flex-direction: column;
@@ -1549,12 +1559,11 @@ onUnmounted(() => {
   .hero-btns {
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-top: 24px;
     margin-bottom: 140px;
   }
   .hero-btns .second-hero-btn {
-    padding: 14px 36px;
     font-size: 14px;
     letter-spacing: 2px;
     width: 200px;
@@ -1568,8 +1577,8 @@ onUnmounted(() => {
   justify-content: center;
   align-items: center;
   gap: 5px;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   background: none;
   border: none;
   cursor: pointer;
@@ -1625,7 +1634,7 @@ onUnmounted(() => {
   background: #fff;
   z-index: 1000;
   flex-direction: column;
-  padding: 80px 32px 40px;
+  padding: 80px 24px 24px;
   gap: 0;
   transition: right 0.35s ease;
   box-shadow: -4px 0 20px rgba(0,0,0,0.1);
@@ -1651,7 +1660,7 @@ onUnmounted(() => {
   text-align: center;
   background: #fff;
   color: #111 !important;
-  padding: 14px 0 !important;
+  padding: 16px 0 !important;
   border: 1px solid #111 !important;
   border-radius: 4px;
   font-size: 13px !important;
@@ -1661,8 +1670,8 @@ onUnmounted(() => {
 .mobile-menu-social {
   display: flex;
   justify-content: center;
-  gap: 22px;
-  margin-top: 28px;
+  gap: 24px;
+  margin-top: 24px;
 }
 .mobile-menu .mobile-menu-social a {
   display: flex;
@@ -1675,7 +1684,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 .mobile-menu .mobile-menu-legal a {
   padding: 0;

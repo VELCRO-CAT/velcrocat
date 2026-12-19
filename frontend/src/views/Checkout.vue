@@ -1,7 +1,7 @@
 <template>
   <div class="checkout-page">
     <!-- 로그인/비회원 선택 게이트 (로그인 상태가 아니고 아직 진행 방식을 고르지 않았을 때) -->
-    <v-container v-if="!authStore.user && !checkoutMode" style="max-width:420px" class="py-16">
+    <v-container v-if="!authStore.user && !checkoutMode" class="page-wrap" style="max-width:468px">
       <div class="gate-card">
         <h1 class="gate-title">{{ t('checkout.title') }}</h1>
         <p class="gate-desc">{{ t('checkout.gateDesc') }}</p>
@@ -13,7 +13,7 @@
       </div>
     </v-container>
 
-    <v-container v-else style="max-width:1180px" class="py-10">
+    <v-container v-else class="page-wrap">
       <!-- 상단 헤더 -->
       <div class="checkout-header">
         <h1 class="checkout-title">{{ t('checkout.title') }}</h1>
@@ -85,7 +85,7 @@
                   :placeholder="t('checkout.namePlaceholder')"
                 />
               </v-col>
-              <v-col cols="12" sm="6">
+              <v-col cols="12" sm="6" class="mt-4 mt-sm-0">
                 <label class="field-label">{{ t('checkout.phoneLabel') }} <span class="required">*</span></label>
                 <v-text-field
                   v-model="form.phone"
@@ -98,7 +98,7 @@
                 />
               </v-col>
 
-              <v-col cols="12" class="mt-3">
+              <v-col cols="12" class="mt-4">
                 <label class="field-label">{{ t('checkout.emailLabel') }} <span class="required">*</span></label>
                 <v-text-field
                   v-model="form.email"
@@ -112,7 +112,7 @@
 
               <!-- 비회원 주문: 나중에 주문조회에 쓸 비밀번호 -->
               <template v-if="checkoutMode === 'guest'">
-                <v-col cols="12" class="mt-3">
+                <v-col cols="12" class="mt-4">
                   <p class="guest-hint">{{ t('checkout.guestHint') }}</p>
                 </v-col>
                 <v-col cols="12" sm="6">
@@ -125,7 +125,7 @@
                     hide-details
                   />
                 </v-col>
-                <v-col cols="12" sm="6">
+                <v-col cols="12" sm="6" class="mt-4 mt-sm-0">
                   <label class="field-label">{{ t('checkout.guestPasswordConfirmLabel') }} <span class="required">*</span></label>
                   <v-text-field
                     v-model="guestPasswordConfirm"
@@ -137,7 +137,7 @@
                 </v-col>
               </template>
 
-              <v-col cols="12" sm="4" class="mt-3">
+              <v-col cols="12" sm="4" class="mt-4">
                 <label class="field-label">{{ t('checkout.zipLabel') }}</label>
                 <v-text-field
                   v-model="form.zip"
@@ -150,14 +150,14 @@
                   style="cursor:pointer"
                 />
               </v-col>
-              <v-col cols="12" sm="8" class="mt-3 d-flex align-end">
+              <v-col cols="12" sm="8" class="mt-4 d-flex align-end">
                 <button class="addr-search-btn" @click="searchAddress">
                   <v-icon size="18">mdi-magnify</v-icon>
                   {{ t('checkout.addressSearchBtn') }}
                 </button>
               </v-col>
 
-              <v-col cols="12" class="mt-3">
+              <v-col cols="12" class="mt-4">
                 <label class="field-label">{{ t('checkout.addressLabel') }} <span class="required">*</span></label>
                 <v-text-field
                   v-model="form.address"
@@ -168,7 +168,7 @@
                   :placeholder="t('checkout.addressPlaceholder')"
                 />
               </v-col>
-              <v-col cols="12" class="mt-3">
+              <v-col cols="12" class="mt-4">
                 <label class="field-label">{{ t('checkout.addressDetailLabel') }} <span class="required">*</span></label>
                 <v-text-field
                   v-model="form.addressDetail"
@@ -179,7 +179,7 @@
                 />
               </v-col>
 
-              <v-col cols="12" class="mt-3">
+              <v-col cols="12" class="mt-4">
                 <label class="field-label">{{ t('checkout.memoLabel') }} <span class="optional">{{ t('checkout.memoOptional') }}</span></label>
                 <v-select
                   v-model="form.memo"
@@ -193,7 +193,7 @@
                 />
               </v-col>
 
-              <v-col v-if="selectedAddressId === 'new'" cols="12" class="mt-3">
+              <v-col v-if="selectedAddressId === 'new'" cols="12" class="mt-4">
                 <v-checkbox
                   v-model="saveAsDefaultAddress"
                   :label="t('checkout.saveAsDefaultLabel')"
@@ -206,7 +206,7 @@
           </div>
 
           <!-- 결제 수단 -->
-          <div class="section-card mt-4">
+          <div class="section-card mt-6">
             <div class="section-head">
               <v-icon size="20" color="#111">mdi-credit-card-outline</v-icon>
               <h2 class="section-heading">{{ t('checkout.paymentTitle') }}</h2>
@@ -242,11 +242,11 @@
             </div>
 
             <div class="pay-info">
-              <v-icon size="16" color="#888" class="mr-1">mdi-shield-check-outline</v-icon>
+              <v-icon size="16" color="#888" class="mr-2">mdi-shield-check-outline</v-icon>
               {{ payDesc }}
             </div>
 
-            <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-3" border="start">{{ error }}</v-alert>
+            <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" border="start">{{ error }}</v-alert>
           </div>
         </v-col>
 
@@ -296,7 +296,7 @@
               </template>
               <div v-else class="coupon-applied-row">
                 <span class="coupon-applied-text">
-                  <v-icon size="14" color="#2a9d5c" class="mr-1">mdi-check-circle</v-icon>
+                  <v-icon size="14" color="#2a9d5c" class="mr-2">mdi-check-circle</v-icon>
                   {{ t('checkout.couponApplied', { code: appliedCoupon.code }) }}
                 </span>
                 <button class="coupon-remove-btn" @click="removeCoupon">{{ t('checkout.couponRemoveBtn') }}</button>
@@ -333,7 +333,7 @@
               <span v-if="loading" class="loading-spinner"></span>
               <template v-else>
                 <span>{{ t('checkout.payBtn', { amount: finalTotal.toLocaleString() }) }}</span>
-                <v-icon size="18" class="ml-1">mdi-arrow-right</v-icon>
+                <v-icon size="18" class="ml-2">mdi-arrow-right</v-icon>
               </template>
             </button>
 
@@ -637,8 +637,7 @@ function abandonOrder(orderNo) {
 .gate-card {
   background: #fff;
   border-radius: 12px;
-  padding: 40px 32px;
-  text-align: center;
+  padding: 24px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .gate-title {
@@ -646,18 +645,18 @@ function abandonOrder(orderNo) {
   font-weight: 800;
   color: #111;
   letter-spacing: -0.5px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 .gate-desc {
   font-size: 13px;
   color: #888;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   line-height: 1.6;
 }
 .gate-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .gate-btn {
   height: 50px;
@@ -684,8 +683,7 @@ function abandonOrder(orderNo) {
 
 /* 상단 헤더 */
 .checkout-header {
-  margin-bottom: 32px;
-  text-align: center;
+  margin-bottom: 24px;
 }
 .checkout-title {
   font-size: 28px;
@@ -698,14 +696,13 @@ function abandonOrder(orderNo) {
   font-size: 11px;
   color: #767676;
   letter-spacing: 6px;
-  margin: 4px 0 24px;
+  margin: 8px 0 24px;
   font-weight: 600;
 }
 .checkout-steps {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .step {
   display: flex;
@@ -741,7 +738,7 @@ function abandonOrder(orderNo) {
 .section-card {
   background: #fff;
   border-radius: 12px;
-  padding: 28px;
+  padding: 24px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .section-head {
@@ -766,14 +763,14 @@ function abandonOrder(orderNo) {
   font-size: 12px;
   font-weight: 600;
   color: #555;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: -0.2px;
 }
-.required { color: #e53e3e; margin-left: 2px; }
-.optional { color: #999; font-weight: 400; font-size: 11px; margin-left: 2px; }
+.required { color: #e53e3e; margin-left: 0; }
+.optional { color: #999; font-weight: 400; font-size: 11px; margin-left: 0; }
 
 /* 저장된 배송지 선택 */
-.saved-addr-picker { margin-bottom: 20px; }
+.saved-addr-picker { margin-bottom: 24px; }
 .saved-addr-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -784,11 +781,11 @@ function abandonOrder(orderNo) {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   background: #fff;
-  padding: 12px 14px;
+  padding: 16px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0;
   transition: border-color 0.15s;
 }
 .saved-addr-card:hover { border-color: #999; }
@@ -799,9 +796,9 @@ function abandonOrder(orderNo) {
   font-weight: 700;
   color: #fff;
   background: #111;
-  padding: 2px 7px;
+  padding: 0 8px;
   border-radius: 2px;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 .saved-addr-recipient { font-size: 13px; font-weight: 600; color: #111; }
 .saved-addr-line {
@@ -815,7 +812,7 @@ function abandonOrder(orderNo) {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   color: #666;
   font-size: 13px;
   font-weight: 600;
@@ -860,7 +857,7 @@ function abandonOrder(orderNo) {
 /* 주소 검색 버튼 */
 .addr-search-btn {
   width: 100%;
-  height: 44px;
+  height: 48px;
   background: #fff;
   color: #111;
   border: 1px solid #111;
@@ -872,7 +869,7 @@ function abandonOrder(orderNo) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 8px;
   transition: background 0.2s, color 0.2s;
 }
 .addr-search-btn:hover { background: #111; color: #fff; }
@@ -881,7 +878,7 @@ function abandonOrder(orderNo) {
 .pay-methods {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 16px;
 }
 .pay-method-btn {
@@ -891,7 +888,7 @@ function abandonOrder(orderNo) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 18px 8px;
+  padding: 16px 8px;
   border: 1.5px solid #e8e8e8;
   background: #fff;
   cursor: pointer;
@@ -926,7 +923,7 @@ function abandonOrder(orderNo) {
   font-weight: 600;
   color: #666;
   letter-spacing: -0.2px;
-  margin-top: 2px;
+  margin-top: 0;
 }
 .pay-method-btn.active .pay-method-label { color: #111; }
 .pay-check {
@@ -945,10 +942,10 @@ function abandonOrder(orderNo) {
 .pay-info {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   font-size: 12.5px;
   color: #707070;
-  padding: 12px 14px;
+  padding: 16px;
   background: #f8f8f8;
   border-radius: 8px;
 }
@@ -966,7 +963,7 @@ function abandonOrder(orderNo) {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid #f0f0f0;
 }
@@ -986,11 +983,11 @@ function abandonOrder(orderNo) {
 .summary-items {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   max-height: 280px;
   overflow-y: auto;
-  margin: 0 -4px;
-  padding: 0 4px;
+  margin: -8px;
+  padding: 8px;
 }
 .summary-items::-webkit-scrollbar { width: 4px; }
 .summary-items::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
@@ -998,7 +995,7 @@ function abandonOrder(orderNo) {
 .summary-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .summary-img-wrap {
   position: relative;
@@ -1032,7 +1029,7 @@ function abandonOrder(orderNo) {
   font-size: 12.5px;
   font-weight: 500;
   color: #222;
-  margin: 0 0 2px;
+  margin: 0 0 0;
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1071,7 +1068,7 @@ function abandonOrder(orderNo) {
 
 /* 쿠폰 입력 */
 .coupon-box {
-  padding: 12px;
+  padding: 16px;
   background: #f2f2f0;
   border: 1px solid #ddd;
   border-radius: 2px;
@@ -1083,8 +1080,8 @@ function abandonOrder(orderNo) {
 .coupon-input {
   flex: 1;
   min-width: 0;
-  height: 38px;
-  padding: 0 12px;
+  height: 48px;
+  padding: 0 16px;
   border: 1px solid #d5d5d5;
   border-radius: 2px;
   font-size: 13px;
@@ -1093,7 +1090,7 @@ function abandonOrder(orderNo) {
 }
 .coupon-input:focus { border-color: #111; }
 .coupon-apply-btn {
-  height: 38px;
+  height: 48px;
   padding: 0 16px;
   border: 1px solid #111;
   border-radius: 2px;
@@ -1108,7 +1105,7 @@ function abandonOrder(orderNo) {
 .coupon-apply-btn:hover:not(:disabled) { background: #333; }
 .coupon-apply-btn:disabled { background: #ddd; border-color: #ddd; color: #999; cursor: not-allowed; }
 .coupon-error {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 11.5px;
   color: #e53e3e;
 }
@@ -1116,7 +1113,7 @@ function abandonOrder(orderNo) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 0 0 0 16px;
   background: #f3faf5;
   border: 1px solid #cdebd6;
   border-radius: 2px;
@@ -1135,6 +1132,8 @@ function abandonOrder(orderNo) {
   color: #888;
   text-decoration: underline;
   cursor: pointer;
+  height: 48px;
+  padding: 0 16px;
 }
 .coupon-remove-btn:hover { color: #111; }
 
@@ -1142,7 +1141,7 @@ function abandonOrder(orderNo) {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .summary-total > span:first-child {
   font-size: 14px;
@@ -1197,8 +1196,8 @@ function abandonOrder(orderNo) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  margin-top: 12px;
+  gap: 8px;
+  margin-top: 8px;
   font-size: 11px;
   color: #767676;
   font-weight: 500;
@@ -1226,7 +1225,7 @@ function abandonOrder(orderNo) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 8px 8px 8px 24px;
   background: #111;
   color: #fff;
   font-size: 14px;
@@ -1238,13 +1237,14 @@ function abandonOrder(orderNo) {
   font-size: 20px;
   color: #fff;
   cursor: pointer;
+  width: 48px;
+  height: 48px;
 }
 
 @media (max-width: 600px) {
-  .section-card { padding: 20px; border-radius: 8px; }
-  .summary-card { padding: 20px; border-radius: 8px; position: static; }
+  .section-card { padding: 16px; border-radius: 8px; }
+  .summary-card { padding: 16px; border-radius: 8px; position: static; }
   .checkout-title { font-size: 24px; }
-  .checkout-steps { gap: 6px; }
   .step-divider { width: 24px; }
   .step span:not(.step-num) { font-size: 11px; }
 }

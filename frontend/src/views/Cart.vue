@@ -1,8 +1,8 @@
 <template>
-  <v-container style="max-width:1100px" class="py-8">
+  <v-container class="page-wrap">
     <h1 class="text-h5 font-weight-bold mb-6">{{ t('cart.title') }}</h1>
 
-    <div v-if="cartStore.items.length === 0" class="text-center py-16">
+    <div v-if="cartStore.items.length === 0" class="text-center py-6">
       <v-icon size="64" color="#ccc">mdi-cart-outline</v-icon>
       <p class="text-h6 text-grey mt-4 mb-6">{{ t('cart.empty') }}</p>
       <v-btn variant="outlined" color="#111" size="large" to="/products">{{ t('cart.browseProducts') }}</v-btn>
@@ -29,14 +29,14 @@
             <div class="cart-item-row">
               <v-img :src="item.image" width="80" height="80" class="cart-item-img" style="background:#f5f5f5" />
               <div class="cart-item-info">
-                <p class="text-caption text-grey mb-1">{{ item.seller }}</p>
+                <p class="text-caption text-grey mb-2">{{ item.seller }}</p>
                 <p class="font-weight-medium">{{ lf(item, 'name') }}</p>
                 <p v-if="item.color || item.size" class="text-caption text-grey">
                   <span v-if="item.color">{{ t('detail.colorLabel') }}: {{ colorName(item.color) }}</span>
                   <span v-if="item.color && item.size"> / </span>
                   <span v-if="item.size">{{ t('detail.sizeLabel') }}: {{ item.size }}</span>
                 </p>
-                <p class="text-body-2 font-weight-bold mt-1">₩{{ Number(item.price).toLocaleString() }}</p>
+                <p class="text-body-2 font-weight-bold mt-2">₩{{ Number(item.price).toLocaleString() }}</p>
               </div>
               <div class="cart-item-actions">
                 <div class="cart-qty-stepper">
@@ -123,9 +123,8 @@ function checkout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #111;
-  margin-bottom: 4px;
 }
 .cart-check {
   display: flex;
@@ -134,6 +133,7 @@ function checkout() {
   font-size: 13px;
   color: #333;
   cursor: pointer;
+  min-height: 48px;
 }
 .cart-check input[type="checkbox"] {
   width: 16px;
@@ -147,6 +147,7 @@ function checkout() {
   font-size: 12.5px;
   color: #888;
   cursor: pointer;
+  min-height: 48px;
 }
 .cart-bulk-delete:hover:not(:disabled) { color: #111; }
 .cart-bulk-delete:disabled { opacity: 0.4; cursor: default; }
@@ -154,12 +155,11 @@ function checkout() {
 /* 아이템 목록 — 카드 박스 대신 구분선으로 플랫하게 */
 .cart-row {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 20px 0;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
   border-bottom: 1px solid #eee;
 }
-.cart-row-check { margin-top: 30px; }
 
 .cart-item-row {
   display: flex;
@@ -173,12 +173,12 @@ function checkout() {
   width: 80px !important;
   max-width: 80px !important;
 }
-.cart-item-info { flex: 1 1 auto; min-width: 0; }
+.cart-item-info { flex: 1 1 0; min-width: 0; }
 .cart-item-info p { overflow-wrap: break-word; }
 .cart-item-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   flex-shrink: 0;
 }
 .cart-item-total { min-width: 72px; }
@@ -189,8 +189,8 @@ function checkout() {
   border: 1px solid #ddd;
 }
 .cart-qty-btn {
-  width: 28px;
-  height: 28px;
+  width: 48px;
+  height: 48px;
   background: #fff;
   border: none;
   display: flex;
@@ -207,15 +207,19 @@ function checkout() {
   font-weight: 700;
   border-left: 1px solid #ddd;
   border-right: 1px solid #ddd;
-  line-height: 28px;
+  line-height: 48px;
 }
 .cart-item-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
   background: none;
   border: none;
   color: #767676;
   cursor: pointer;
-  padding: 2px;
-  margin-top: 4px;
+  padding: 0;
+  width: 48px;
+  height: 48px;
 }
 .cart-item-remove:hover { color: #111; }
 
@@ -225,7 +229,9 @@ function checkout() {
   font-size: 12.5px;
   color: #767676;
   cursor: pointer;
-  padding: 16px 0 0;
+  padding: 0;
+  min-height: 48px;
+  margin-top: 8px;
 }
 .cart-clear-link:hover { color: #111; }
 
@@ -241,17 +247,17 @@ function checkout() {
   font-size: 15px;
   font-weight: 700;
   color: #111;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 .cart-summary-row {
   display: flex;
   justify-content: space-between;
   font-size: 13px;
   color: #555;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .cart-summary-free { color: #2a9d5c; font-weight: 600; }
-.cart-summary-divider { height: 1px; background: #ddd; margin: 12px 0 16px; }
+.cart-summary-divider { height: 1px; background: #ddd; margin: 8px 0 16px; }
 .cart-summary-total {
   display: flex;
   justify-content: space-between;
@@ -259,7 +265,7 @@ function checkout() {
   font-weight: 700;
   font-size: 18px;
   color: #111;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 .cart-checkout-btn {
   width: 100%;
@@ -277,14 +283,13 @@ function checkout() {
 
 /* 좁은 화면에서는 이미지/이름 아래로 수량·가격을 한 줄 전체로 내려서 잘림 방지 */
 @media (max-width: 600px) {
-  .cart-row { gap: 8px; }
-  .cart-row-check { margin-top: 0; }
+  .cart-row { align-items: flex-start; }
+  .cart-row-check { height: 80px; }
   .cart-item-row { flex-wrap: wrap; }
   .cart-item-actions {
     flex-basis: 100%;
     justify-content: space-between;
-    margin-top: 12px;
   }
-  .cart-summary { position: static; }
+  .cart-summary { position: static; padding: 16px; }
 }
 </style>

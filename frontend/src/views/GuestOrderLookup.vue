@@ -1,8 +1,8 @@
 <template>
-  <v-container class="py-16 lookup-wrap">
-    <div class="text-center mb-10">
+  <v-container class="page-wrap" style="max-width:568px">
+    <div class="mb-6">
       <h1 class="text-h5 font-weight-bold" style="letter-spacing:2px">{{ t('orderLookup.title') }}</h1>
-      <p class="text-caption text-grey mt-1" style="letter-spacing:4px">ORDER LOOKUP</p>
+      <p class="text-caption text-grey mt-2" style="letter-spacing:4px">ORDER LOOKUP</p>
     </div>
 
     <!-- 조회 폼 -->
@@ -10,7 +10,7 @@
       <p class="lookup-desc">{{ t('orderLookup.desc') }}</p>
       <v-form @submit.prevent="lookup">
         <label class="field-label">{{ t('orderLookup.orderNoLabel') }}</label>
-        <v-text-field v-model="orderNo" variant="outlined" density="comfortable" hide-details class="mb-3" />
+        <v-text-field v-model="orderNo" variant="outlined" density="comfortable" hide-details class="mb-4" />
 
         <label class="field-label">{{ t('orderLookup.passwordLabel') }}</label>
         <v-text-field v-model="password" type="password" variant="outlined" density="comfortable" hide-details class="mb-4" />
@@ -61,7 +61,7 @@
       <template v-if="order.shippingAddress?.address">
         <p class="order-section-label">{{ t('mypage.sectionShipping') }}</p>
         <div class="order-shipping">
-          <v-icon size="14" color="#999" class="mr-1">mdi-map-marker-outline</v-icon>
+          <v-icon size="14" color="#999" class="mr-2">mdi-map-marker-outline</v-icon>
           <span class="order-shipping-text">
             {{ order.shippingAddress.name }}
             <span v-if="order.shippingAddress.phone">· {{ order.shippingAddress.phone }}</span>
@@ -147,14 +147,13 @@ function displayStatusLabel(order) {
 </script>
 
 <style scoped>
-.lookup-wrap { max-width: 520px; margin: 0 auto; }
 .lookup-card { background: #fff; }
-.lookup-desc { font-size: 13px; color: #888; margin: 0 0 20px; line-height: 1.6; }
+.lookup-desc { font-size: 13px; color: #888; margin: 0 0 24px; line-height: 1.6; }
 
 .back-link {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   background: none;
   border: none;
   font-size: 12.5px;
@@ -162,7 +161,8 @@ function displayStatusLabel(order) {
   color: #888;
   cursor: pointer;
   padding: 0;
-  margin-bottom: 20px;
+  margin-bottom: 8px;
+  min-height: 48px;
 }
 .back-link:hover { color: #111; }
 
@@ -171,7 +171,7 @@ function displayStatusLabel(order) {
   font-size: 12px;
   font-weight: 600;
   color: #555;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: -0.2px;
 }
 :deep(.v-field) { border-radius: 4px !important; font-size: 14px; }
@@ -194,46 +194,50 @@ function displayStatusLabel(order) {
   border-width: 1.5px !important;
 }
 
-.order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #111; }
+.order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #111; }
 .order-no { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
-.order-date { color: #999; font-size: 13px; margin-left: 12px; }
-.order-status-chip { font-size: 11px; font-weight: 700; color: #111; border: 1px solid #111; padding: 4px 9px; border-radius: 2px; }
+.order-date { color: #999; font-size: 13px; margin-left: 8px; }
+.order-status-chip { font-size: 11px; font-weight: 700; color: #111; border: 1px solid #111; padding: 0 8px; border-radius: 2px; }
 
 .order-section-label {
   font-size: 11px;
   font-weight: 700;
   color: #767676;
   letter-spacing: 0.04em;
-  margin: 20px 0 10px;
+  margin: 24px 0 8px;
   padding-top: 16px;
   border-top: 1px dashed #eee;
 }
 .order-section-label:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
 
-.order-items { display: flex; flex-direction: column; gap: 12px; }
-.order-item { display: flex; gap: 12px; align-items: center; }
+.order-items { display: flex; flex-direction: column; gap: 8px; }
+.order-item { display: flex; gap: 8px; align-items: center; }
 .order-item-img { width: 60px; height: 60px; object-fit: cover; border: 1px solid #eee; }
 .order-item-info { flex: 1; }
 .order-item-name { font-size: 14px; font-weight: 500; margin: 0; }
-.order-item-detail { font-size: 12px; color: #999; margin: 2px 0; }
+.order-item-detail { font-size: 12px; color: #999; margin: 0; }
 .order-item-price { font-size: 13px; font-weight: 600; margin: 0; }
 
-.order-payment { display: flex; flex-direction: column; gap: 6px; }
+.order-payment { display: flex; flex-direction: column; gap: 8px; }
 .order-payment-row { display: flex; justify-content: space-between; font-size: 13px; color: #666; }
 .order-payment-total { font-size: 14px; font-weight: 700; color: #111; }
 
-.order-shipping { display: flex; align-items: flex-start; gap: 4px; }
+.order-shipping { display: flex; align-items: flex-start; gap: 8px; }
 .order-shipping-text { font-size: 12px; color: #888; line-height: 1.5; }
 
-.order-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #eee; }
+.order-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #eee; }
 .order-action-btn {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  padding: 7px 12px;
+  padding: 0 16px;
   border: 1px solid #111;
   color: #111;
   text-decoration: none;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .order-action-btn:hover { background: #111; color: #fff; }
 .order-action-btn-primary { background: #111; color: #fff; }

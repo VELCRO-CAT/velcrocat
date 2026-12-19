@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-16 mypage-wrap">
+  <v-container class="page-wrap mypage-wrap">
     <div class="mypage-layout reveal">
       <!-- 사이드바 (데스크톱) -->
       <aside class="mypage-sidebar">
@@ -75,7 +75,7 @@
               <OrderCardSkeleton v-for="n in 3" :key="n" />
             </template>
           </div>
-          <div v-else-if="orders.length === 0" class="text-center py-8 text-grey">
+          <div v-else-if="orders.length === 0" class="text-center py-6 text-grey">
             {{ t('mypage.noOrders') }}
           </div>
           <div v-else class="orders-list">
@@ -96,7 +96,7 @@
                 </div>
 
                 <div v-if="order.status === 'pending'" class="order-pending-deposit">
-                  <v-icon size="16" color="#b88a00" class="mr-1">mdi-clock-outline</v-icon>
+                  <v-icon size="16" color="#b88a00" class="mr-2">mdi-clock-outline</v-icon>
                   {{ t('mypage.statusPendingDeposit') }}
                 </div>
                 <div v-else-if="order.status !== 'cancelled'" class="order-stepper">
@@ -146,7 +146,7 @@
                 <template v-if="order.shippingAddress?.address">
                   <p class="order-section-label">{{ t('mypage.sectionShipping') }}</p>
                   <div class="order-shipping">
-                    <v-icon size="14" color="#999" class="mr-1">mdi-map-marker-outline</v-icon>
+                    <v-icon size="14" color="#999" class="mr-2">mdi-map-marker-outline</v-icon>
                     <span class="order-shipping-text">
                       {{ order.shippingAddress.name }}
                       <span v-if="order.shippingAddress.phone">· {{ order.shippingAddress.phone }}</span>
@@ -196,15 +196,15 @@
               <h2 class="mypage-section-title mb-0">배송지 관리</h2>
               <p class="text-body-2 text-grey mt-2">기본 배송지는 결제 시 자동으로 채워집니다. 여러 곳을 등록해두고 필요할 때 기본으로 바꿔 쓸 수 있어요.</p>
             </div>
-            <v-btn v-if="!addrFormOpen" variant="outlined" color="#111" @click="openAddAddressForm">+ 새 배송지</v-btn>
+            <v-btn v-if="!addrFormOpen" variant="outlined" color="#111" size="large" @click="openAddAddressForm">+ 새 배송지</v-btn>
           </div>
 
           <!-- 배송지 목록 -->
           <div v-if="!addrFormOpen">
-            <div v-if="addressesLoading" class="text-center py-8">
+            <div v-if="addressesLoading" class="text-center py-6">
               <v-progress-circular indeterminate color="#111" />
             </div>
-            <div v-else-if="addresses.length === 0" class="text-center py-8 text-grey">
+            <div v-else-if="addresses.length === 0" class="text-center py-6 text-grey">
               등록된 배송지가 없습니다
             </div>
             <div v-else class="addr-list">
@@ -228,7 +228,7 @@
           <!-- 배송지 추가/수정 폼 -->
           <v-form v-else @submit.prevent="saveAddress">
             <label class="field-label">받는 사람</label>
-            <v-text-field v-model="addr.recipient" variant="outlined" density="comfortable" hide-details class="mb-3" />
+            <v-text-field v-model="addr.recipient" variant="outlined" density="comfortable" hide-details class="mb-4" />
 
             <label class="field-label">전화번호</label>
             <v-text-field
@@ -238,12 +238,12 @@
               variant="outlined"
               density="comfortable"
               hide-details
-              class="mb-3"
+              class="mb-4"
               @input="addr.phone = formatPhone(addr.phone)"
             />
 
             <label class="field-label">우편번호</label>
-            <div class="d-flex ga-2 mb-3">
+            <div class="d-flex ga-2 mb-4">
               <v-text-field
                 v-model="addr.zip"
                 variant="outlined"
@@ -253,7 +253,7 @@
                 @click="searchAddress"
                 style="cursor:pointer"
               />
-              <v-btn variant="outlined" color="#111" size="large" height="56" @click="searchAddress">주소 검색</v-btn>
+              <v-btn variant="outlined" color="#111" size="large" @click="searchAddress">주소 검색</v-btn>
             </div>
 
             <label class="field-label">주소</label>
@@ -264,7 +264,7 @@
               hide-details
               readonly
               placeholder="주소 검색 버튼을 클릭하세요"
-              class="mb-3"
+              class="mb-4"
             />
 
             <label class="field-label">상세주소</label>
@@ -274,7 +274,7 @@
               density="comfortable"
               hide-details
               placeholder="동/호수, 건물명 등"
-              class="mb-3"
+              class="mb-4"
             />
 
             <label class="field-label">배송 메모 (선택)</label>
@@ -301,7 +301,7 @@
           <h2 class="mypage-section-title">{{ t('mypage.profileTitle') }}</h2>
           <v-form @submit.prevent="updateProfile">
             <label class="field-label">{{ t('auth.nameLabel') }}</label>
-            <v-text-field v-model="profile.name" variant="outlined" density="comfortable" hide-details class="mb-3" />
+            <v-text-field v-model="profile.name" variant="outlined" density="comfortable" hide-details class="mb-4" />
 
             <label class="field-label">{{ t('auth.emailLabel') }}</label>
             <v-text-field v-model="profile.email" type="email" variant="outlined" density="comfortable" hide-details class="mb-4" />
@@ -324,10 +324,10 @@
               variant="outlined"
               density="comfortable"
               hide-details
-              class="mb-3"
+              class="mb-4"
             />
             <label class="field-label">{{ t('auth.newPasswordLabel') }}</label>
-            <v-text-field v-model="pw.new" :type="showPw ? 'text' : 'password'" variant="outlined" density="comfortable" hide-details class="mb-3" />
+            <v-text-field v-model="pw.new" :type="showPw ? 'text' : 'password'" variant="outlined" density="comfortable" hide-details class="mb-4" />
 
             <label class="field-label">{{ t('auth.newPasswordConfirmLabel') }}</label>
             <v-text-field v-model="pw.confirm" :type="showPw ? 'text' : 'password'" variant="outlined" density="comfortable" hide-details class="mb-4" />
@@ -783,13 +783,11 @@ function itemsSubtotal(order) {
 .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .reveal.visible { opacity: 1; transform: translateY(0); }
 
-.mypage-wrap { max-width: 960px; margin: 0 auto; }
-
 /* 전체 레이아웃: 좌측 사이드바 + 우측 콘텐츠 (u-ur My Account 참고, 카드/박스 없이 플랫하게) */
 .mypage-layout {
   display: flex;
   align-items: flex-start;
-  gap: 56px;
+  gap: 24px;
 }
 
 /* 사이드바 (데스크톱) */
@@ -804,18 +802,19 @@ function itemsSubtotal(order) {
   font-weight: 700;
   color: #767676;
   letter-spacing: 0.06em;
-  margin: 28px 0 10px;
+  margin: 24px 0 8px;
 }
 .mypage-sidebar-group:first-child { margin-top: 0; }
 .mypage-sidebar-link {
   text-align: left;
   background: none;
   border: none;
-  padding: 7px 0;
+  padding: 0;
   font-size: 13.5px;
   color: #666;
   cursor: pointer;
   transition: color 0.15s;
+  min-height: 48px;
 }
 .mypage-sidebar-link:hover { color: #111; }
 .mypage-sidebar-link.active { color: #111; font-weight: 700; }
@@ -829,12 +828,11 @@ function itemsSubtotal(order) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-top: 36px;
+  margin-top: 24px;
 }
 .mypage-mobile-group {
   margin: 0;
-  padding: 10px 14px;
-  background: #f7f7f5;
+  padding: 8px 0;
   font-size: 12px;
   font-weight: 700;
   color: #707070;
@@ -849,7 +847,7 @@ function itemsSubtotal(order) {
   background: none;
   border: none;
   border-bottom: 1px solid #eee;
-  padding: 15px 14px;
+  padding: 16px 0;
   font-size: 14px;
   color: #333;
   text-align: left;
@@ -863,8 +861,8 @@ function itemsSubtotal(order) {
 .mypage-section-title {
   font-size: 15px;
   font-weight: 700;
-  padding-bottom: 12px;
-  margin: 32px 0 20px;
+  padding-bottom: 16px;
+  margin: 24px 0 24px;
   border-bottom: 1px solid #111;
 }
 .mypage-section-title:first-child { margin-top: 0; }
@@ -873,7 +871,7 @@ function itemsSubtotal(order) {
 .mypage-profile-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 16px;
   font-size: 14px;
   font-weight: 700;
@@ -895,11 +893,11 @@ function itemsSubtotal(order) {
 .mypage-stat {
   flex: 1;
   text-align: center;
-  padding: 18px 8px;
+  padding: 16px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   border-left: 1px solid #eee;
 }
 .mypage-stat:first-child { border-left: none; }
@@ -911,12 +909,12 @@ function itemsSubtotal(order) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0 24px;
+  padding: 8px 0 24px;
 }
 .order-funnel-step { text-align: center; flex: 1; }
 .order-funnel-step .n { display: block; font-size: 20px; font-weight: 700; color: #ccc; }
 .order-funnel-step .n:not(:empty) { color: #111; }
-.order-funnel-step .l { display: block; font-size: 11.5px; color: #888; margin-top: 4px; }
+.order-funnel-step .l { display: block; font-size: 11.5px; color: #888; margin-top: 8px; }
 
 /* 주문 내역 */
 .order-month-head {
@@ -924,34 +922,34 @@ function itemsSubtotal(order) {
   font-weight: 700;
   color: #767676;
   letter-spacing: 0.04em;
-  margin: 24px 0 12px;
+  margin: 24px 0 8px;
 }
 .order-month-head:first-child { margin-top: 0; }
 
 .orders-list { display: flex; flex-direction: column; gap: 0; }
-.order-card { border-top: 1px solid #eee; padding: 20px 0; }
+.order-card { border-top: 1px solid #eee; padding: 24px 0; }
 .order-card.is-cancelled { opacity: 0.6; }
-.order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.order-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
 .order-no { font-weight: 600; font-size: 14px; letter-spacing: 0.5px; }
-.order-date { color: #999; font-size: 13px; margin-left: 12px; }
-.order-cancel-flag { font-size: 11px; font-weight: 700; color: #c62828; background: #fce4ec; padding: 4px 9px; border-radius: 2px; }
+.order-date { color: #999; font-size: 13px; margin-left: 8px; }
+.order-cancel-flag { font-size: 11px; font-weight: 700; color: #c62828; background: #fce4ec; padding: 0 8px; border-radius: 2px; }
 
 /* 주문 상태 스텝 */
-.order-stepper { margin-bottom: 18px; }
+.order-stepper { margin-bottom: 16px; }
 .order-stepper-track { display: flex; align-items: center; }
 .order-stepper-node { width: 7px; height: 7px; border-radius: 50%; background: #e0e0e0; flex-shrink: 0; }
 .order-stepper-node.done { background: #111; }
-.order-stepper-bar { flex: 1; height: 1px; background: #e0e0e0; margin: 0 4px; min-width: 8px; }
+.order-stepper-bar { flex: 1; height: 1px; background: #e0e0e0; margin: 0 8px; min-width: 8px; }
 .order-stepper-bar.done { background: #111; }
-.order-stepper-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+.order-stepper-labels { display: flex; justify-content: space-between; margin-top: 8px; }
 .order-stepper-labels span { font-size: 10px; color: #bbb; }
 .order-stepper-labels span.on { color: #111; font-weight: 700; }
 
 .order-pending-deposit {
   display: flex;
   align-items: center;
-  margin-bottom: 18px;
-  padding: 10px 12px;
+  margin-bottom: 16px;
+  padding: 8px 16px;
   background: #fff8e1;
   border: 1px solid #ffe4a3;
   color: #8a6400;
@@ -965,34 +963,34 @@ function itemsSubtotal(order) {
   font-weight: 700;
   color: #767676;
   letter-spacing: 0.04em;
-  margin: 16px 0 10px;
-  padding-top: 14px;
+  margin: 16px 0 8px;
+  padding-top: 16px;
   border-top: 1px dashed #eee;
 }
 .order-section-label:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
 
-.order-items { display: flex; flex-direction: column; gap: 12px; }
-.order-item { display: flex; gap: 12px; align-items: center; }
+.order-items { display: flex; flex-direction: column; gap: 8px; }
+.order-item { display: flex; gap: 8px; align-items: center; }
 .order-item-img { width: 60px; height: 60px; object-fit: cover; border: 1px solid #eee; }
 .order-item-info { flex: 1; }
 .order-item-name { font-size: 14px; font-weight: 500; margin: 0; }
-.order-item-detail { font-size: 12px; color: #999; margin: 2px 0; }
+.order-item-detail { font-size: 12px; color: #999; margin: 0; }
 .order-item-price { font-size: 13px; font-weight: 600; margin: 0; }
 
-.order-payment { display: flex; flex-direction: column; gap: 6px; }
+.order-payment { display: flex; flex-direction: column; gap: 8px; }
 .order-payment-row { display: flex; justify-content: space-between; font-size: 13px; color: #666; }
-.order-payment-total { margin-top: 4px; padding-top: 8px; border-top: 1px solid #eee; font-size: 14px; font-weight: 700; color: #111; }
+.order-payment-total { margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee; font-size: 14px; font-weight: 700; color: #111; }
 
-.order-shipping { display: flex; align-items: flex-start; gap: 4px; }
+.order-shipping { display: flex; align-items: flex-start; gap: 8px; }
 .order-shipping-text { font-size: 12px; color: #888; line-height: 1.5; }
 
 .order-footer {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 16px;
-  padding-top: 12px;
+  padding-top: 16px;
   border-top: 1px solid #eee;
 }
 .order-actions { display: flex; gap: 8px; }
@@ -1000,11 +998,15 @@ function itemsSubtotal(order) {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  padding: 7px 12px;
+  padding: 0 16px;
   border: 1px solid #111;
   color: #111;
   text-decoration: none;
   white-space: nowrap;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .order-action-btn:hover { background: #111; color: #fff; }
 .order-action-btn-primary { background: #111; color: #fff; }
@@ -1014,13 +1016,14 @@ function itemsSubtotal(order) {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  margin-top: 28px;
+  gap: 8px;
+  margin-top: 24px;
+  flex-wrap: wrap;
 }
 .page-nav-btn,
 .page-num-btn {
-  min-width: 32px;
-  height: 32px;
+  min-width: 48px;
+  height: 48px;
   padding: 0 8px;
   display: flex;
   align-items: center;
@@ -1038,7 +1041,7 @@ function itemsSubtotal(order) {
 .page-num-btn:hover { border-color: #111; color: #111; }
 .page-nav-btn:disabled { opacity: 0.35; cursor: default; }
 .page-num-btn.active { background: #111; border-color: #111; color: #fff; }
-.page-ellipsis { color: #bbb; font-size: 12px; padding: 0 2px; }
+.page-ellipsis { color: #bbb; font-size: 12px; padding: 0; }
 
 /* 배송지 관리 */
 .addr-section-head {
@@ -1050,7 +1053,7 @@ function itemsSubtotal(order) {
   flex-wrap: wrap;
 }
 .addr-list { display: flex; flex-direction: column; gap: 0; }
-.addr-card { border-top: 1px solid #eee; padding: 18px 0; }
+.addr-card { border-top: 1px solid #eee; padding: 16px 0; }
 .addr-card:first-child { border-top: none; }
 .addr-card.is-default .addr-card-head { color: #111; }
 .addr-card-head {
@@ -1065,17 +1068,17 @@ function itemsSubtotal(order) {
   font-weight: 700;
   color: #fff;
   background: #111;
-  padding: 3px 8px;
+  padding: 0 8px;
   border-radius: 2px;
 }
 .addr-recipient { font-size: 14px; font-weight: 600; }
 .addr-phone { font-size: 13px; color: #999; }
 .addr-line { font-size: 13px; color: #333; margin: 0; line-height: 1.6; }
-.addr-memo { font-size: 12px; color: #999; margin: 4px 0 0; }
+.addr-memo { font-size: 12px; color: #999; margin: 8px 0 0; }
 .addr-actions {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .addr-action-btn {
   font-size: 12px;
@@ -1084,9 +1087,10 @@ function itemsSubtotal(order) {
   background: none;
   border: 1px solid #ddd;
   border-radius: 4px;
-  padding: 6px 12px;
+  padding: 0 16px;
   cursor: pointer;
   transition: all 0.15s;
+  min-height: 48px;
 }
 .addr-action-btn:hover { border-color: #111; color: #111; }
 .addr-action-danger { color: #c62828; }
@@ -1098,7 +1102,7 @@ function itemsSubtotal(order) {
   font-size: 12px;
   font-weight: 600;
   color: #555;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: -0.2px;
 }
 :deep(.v-field) {
@@ -1152,7 +1156,7 @@ function itemsSubtotal(order) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 8px 8px 8px 24px;
   background: #111;
   color: #fff;
   font-size: 14px;
@@ -1164,11 +1168,12 @@ function itemsSubtotal(order) {
   font-size: 20px;
   color: #fff;
   cursor: pointer;
+  width: 48px;
+  height: 48px;
 }
 
 /* 모바일: 사이드바 대신 세로 리스트 메뉴, 여백 축소 */
 @media (max-width: 768px) {
-  .mypage-wrap.py-16 { padding-top: 28px !important; padding-bottom: 32px !important; }
   .mypage-layout { flex-direction: column; align-items: stretch; gap: 0; }
   .mypage-sidebar { display: none; }
   .mypage-mobile-nav { display: block; }
@@ -1178,7 +1183,7 @@ function itemsSubtotal(order) {
     height: 30px;
     border: 1px solid #ddd;
     border-radius: 50%;
-    margin-bottom: 2px;
+    margin-bottom: 0;
   }
   .mypage-stat .n { white-space: nowrap; }
   .mypage-content { scroll-margin-top: 58px; }

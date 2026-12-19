@@ -56,7 +56,7 @@ async function onClick() {
   overflow: hidden;
   transition: background 0.15s;
   font-family: inherit;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .kakao-login-btn:hover:not(:disabled) { background: #fada0a; }
 .kakao-login-btn:active:not(:disabled) { background: #f5d000; }

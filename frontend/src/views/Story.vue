@@ -178,7 +178,7 @@ onBeforeUnmount(() => observer?.disconnect());
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 80px 20px;
+  padding: 80px 24px;
   overflow: hidden;
 }
 .story-hero-bg {
@@ -199,7 +199,7 @@ onBeforeUnmount(() => observer?.disconnect());
 .story-hero-cat {
   width: 116px;
   height: auto;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.5));
 }
 .story-kicker {
@@ -207,7 +207,7 @@ onBeforeUnmount(() => observer?.disconnect());
   line-height: 1.8;
   color: rgba(255, 255, 255, 0.65);
   letter-spacing: 0.01em;
-  margin: 0 0 32px;
+  margin: 0 0 24px;
 }
 .story-kicker em { font-style: italic; color: rgba(255, 255, 255, 0.8); }
 .story-headline {
@@ -216,19 +216,22 @@ onBeforeUnmount(() => observer?.disconnect());
   font-size: clamp(38px, 7vw, 64px);
   line-height: 1.08;
   letter-spacing: -0.01em;
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   text-wrap: balance;
 }
 .story-cta {
-  display: inline-block;
+  display: inline-flex;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.18em;
-  padding: 15px 30px;
+  padding: 0 24px;
   text-decoration: none;
   cursor: pointer;
   transition: all 0.2s;
   border: 1px solid currentColor;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
 }
 .story-cta-light { background: #fff; color: #111; border-color: #fff; }
 .story-cta-light:hover { background: transparent; color: #fff; }
@@ -245,7 +248,7 @@ onBeforeUnmount(() => observer?.disconnect());
 
 .story-copy {
   max-width: 560px;
-  margin: 0 auto 14px;
+  margin: 0 auto 16px;
   font-size: 18px;
   line-height: 1.9;
   color: #222;
@@ -268,7 +271,7 @@ onBeforeUnmount(() => observer?.disconnect());
   font-size: 18px;
   letter-spacing: -0.01em;
   color: #666;
-  margin: 0 0 40px;
+  margin: 0 0 24px;
 }
 
 /* ===== 02. 이름의 탄생 ===== */
@@ -295,7 +298,7 @@ onBeforeUnmount(() => observer?.disconnect());
   font-size: 15.5px;
   line-height: 1.9;
   color: #444;
-  margin: 0 0 18px;
+  margin: 0 0 16px;
 }
 .story-quote {
   font-family: 'Archivo Black', 'Noto Sans KR', 'Helvetica Neue', sans-serif;
@@ -322,7 +325,7 @@ onBeforeUnmount(() => observer?.disconnect());
 .story-teaser-strip {
   display: flex;
   justify-content: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .story-teaser-thumb {
   width: 64px;
@@ -340,7 +343,7 @@ onBeforeUnmount(() => observer?.disconnect());
   margin: 0 auto 56px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 20px;
+  gap: 24px;
 }
 .story-product-card { text-decoration: none; color: #111; display: block; }
 .story-product-img {
@@ -349,14 +352,14 @@ onBeforeUnmount(() => observer?.disconnect());
   background-size: cover;
   background-position: center;
   background-color: #f5f5f5;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   transition: opacity 0.2s;
 }
 .story-product-card:hover .story-product-img { opacity: 0.8; }
 .story-product-name {
   font-size: 13px;
   font-weight: 500;
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -365,9 +368,9 @@ onBeforeUnmount(() => observer?.disconnect());
 
 /* ===== 반응형 ===== */
 @media (max-width: 640px) {
-  .story-hero { min-height: 80vh; padding: 60px 20px; }
-  .story-block { padding: 80px 20px; }
-  .story-name-grid { grid-template-columns: 1fr; gap: 28px; text-align: center; }
+  .story-hero { min-height: 80vh; padding: 60px 16px; }
+  .story-block { padding: 80px 16px; }
+  .story-name-grid { grid-template-columns: 1fr; gap: 24px; text-align: center; }
   .story-name-copy { text-align: left; }
   .story-name-media { max-width: 140px; margin: 0 auto; }
 }

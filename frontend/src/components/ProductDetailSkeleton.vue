@@ -21,16 +21,16 @@ import SkeletonBox from './SkeletonBox.vue';
 .detail-skeleton {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 56px;
+  gap: 24px;
   align-items: start;
 }
 @media (max-width: 768px) {
-  .detail-skeleton { grid-template-columns: 1fr; gap: 28px; }
+  .detail-skeleton { grid-template-columns: 1fr; gap: 24px; }
 }
 .detail-skeleton-info {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 4px;
+  gap: 16px;
+  padding-top: 8px;
 }
 </style>

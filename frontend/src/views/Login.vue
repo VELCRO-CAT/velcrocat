@@ -1,7 +1,7 @@
 <template>
-  <v-container class="py-16 d-flex justify-center">
+  <v-container class="page-wrap d-flex justify-center">
     <div class="login-card">
-      <div class="mb-8 reveal reveal-1">
+      <div class="mb-6 reveal reveal-1">
         <h1 class="text-h5 font-weight-bold" style="letter-spacing:1px">{{ t('auth.loginTitle') }}</h1>
       </div>
 
@@ -13,7 +13,7 @@
           variant="outlined"
           density="comfortable"
           hide-details
-          class="mb-3"
+          class="mb-4"
           required
         />
         <label class="field-label">{{ t('auth.passwordLabel') }}</label>
@@ -37,7 +37,7 @@
         </div>
       </v-form>
 
-      <div class="text-center mt-4 reveal reveal-3 login-util-row">
+      <div class="mt-4 reveal reveal-3 login-util-row">
         <router-link to="/forgot-password" class="login-util-link">{{ t('auth.forgotPasswordLink') }}</router-link>
         <span class="login-util-divider">·</span>
         <router-link to="/order-lookup" class="login-util-link">{{ t('orderLookup.title') }}</router-link>
@@ -136,7 +136,7 @@ async function handleLogin() {
 .social-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   color: #767676;
   font-size: 13px;
 }
@@ -156,7 +156,7 @@ async function handleLogin() {
   font-size: 12px;
   font-weight: 600;
   color: #555;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: -0.2px;
 }
 :deep(.v-field) {
@@ -203,7 +203,6 @@ async function handleLogin() {
 .login-util-row {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
 }
 .login-util-link {
@@ -214,9 +213,4 @@ async function handleLogin() {
 }
 .login-util-link:hover { color: #111; }
 .login-util-divider { color: #ddd; font-size: 12px; }
-
-/* 모바일: 데스크톱 기준 py-16(위아래 64px)이 과도하게 커 보이던 것 축소 */
-@media (max-width: 640px) {
-  .v-container.py-16 { padding-top: 32px !important; padding-bottom: 32px !important; }
-}
 </style>

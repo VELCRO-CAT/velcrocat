@@ -24,12 +24,12 @@ import SkeletonBox from './SkeletonBox.vue';
   border: 1px solid #eee;
   border-radius: 6px;
   padding: 16px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 .row { display: flex; justify-content: space-between; }
-.item-row { display: flex; gap: 12px; align-items: center; }
+.item-row { display: flex; gap: 8px; align-items: center; }
 .item-text { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 </style>

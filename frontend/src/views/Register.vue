@@ -1,16 +1,16 @@
 <template>
-  <v-container class="py-16 d-flex justify-center">
-    <v-card width="440" variant="outlined" class="pa-8 reg-card">
-      <div class="text-center mb-8 reveal">
+  <v-container class="page-wrap d-flex justify-center">
+    <v-card width="440" variant="outlined" class="pa-6 reg-card">
+      <div class="mb-6 reveal">
         <h1 class="text-h5 font-weight-bold" style="letter-spacing:2px">{{ t('auth.registerTitle') }}</h1>
-        <p class="text-caption text-grey mt-1" style="letter-spacing:4px">REGISTER</p>
+        <p class="text-caption text-grey mt-2" style="letter-spacing:4px">REGISTER</p>
       </div>
 
       <v-form @submit.prevent="handleSubmit" class="reveal">
-        <v-text-field v-model="name" :label="t('auth.nameLabel')" variant="outlined" density="comfortable" class="mb-3" required />
+        <v-text-field hide-details="auto" v-model="name" :label="t('auth.nameLabel')" variant="outlined" density="comfortable" class="mb-4" required />
 
         <!-- 이메일 + 인증코드 발송 버튼 -->
-        <div class="d-flex align-center gap-2 mb-1">
+        <div class="d-flex align-center gap-2 mb-2">
           <v-text-field
             v-model="email"
             :label="t('auth.emailLabel')"
@@ -36,7 +36,7 @@
         </div>
 
         <!-- 인증코드 입력 -->
-        <div v-if="codeSent && !emailVerified" class="mb-3">
+        <div v-if="codeSent && !emailVerified" class="mb-4">
           <div class="d-flex align-center gap-2 mt-2">
             <v-text-field
               v-model="code"
@@ -54,11 +54,11 @@
               style="height:48px;min-width:80px"
             >{{ t('auth.confirmBtn') }}</v-btn>
           </div>
-          <p class="text-caption text-grey mt-1">{{ timerText }}</p>
+          <p class="text-caption text-grey mt-2">{{ timerText }}</p>
         </div>
-        <div v-else class="mb-3"></div>
+        <div v-else class="mb-4"></div>
 
-        <v-text-field
+        <v-text-field hide-details="auto"
           v-model="password"
           :label="t('auth.passwordHintLabel')"
           :type="showPw ? 'text' : 'password'"
@@ -66,10 +66,10 @@
           @click:append-inner="showPw = !showPw"
           variant="outlined"
           density="comfortable"
-          class="mb-3"
+          class="mb-4"
           required
         />
-        <v-text-field
+        <v-text-field hide-details="auto"
           v-model="confirmPassword"
           :label="t('auth.confirmPasswordLabel')"
           :type="showPw ? 'text' : 'password'"
@@ -83,7 +83,7 @@
           v-model="agreeTerms"
           density="compact"
           hide-details
-          class="mb-1"
+          class="mb-2"
         >
           <template #label>
             <span class="text-caption">
@@ -111,15 +111,15 @@
           <NaverLoginButton />
           <KakaoLoginButton />
         </div>
-        <p class="text-caption text-grey text-center mt-2">
+        <p class="text-caption text-grey mt-2">
           {{ t('auth.naverRegisterHint') }}
         </p>
-        <p class="text-caption text-grey text-center mt-1">
+        <p class="text-caption text-grey mt-2">
           {{ t('auth.socialAgreeNotice') }}
         </p>
       </div>
 
-      <p class="text-center text-body-2 mt-4 reveal">
+      <p class="text-body-2 mt-4 reveal">
         {{ t('auth.alreadyHaveAccount') }}
         <router-link to="/login" style="color:#111;font-weight:600">{{ t('auth.loginLink') }}</router-link>
       </p>
@@ -282,7 +282,7 @@ async function handleSubmit() {
 .social-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   color: #767676;
   font-size: 13px;
 }
@@ -292,10 +292,5 @@ async function handleSubmit() {
   flex: 1;
   height: 1px;
   background: #ddd;
-}
-
-/* 모바일: 데스크톱 기준 py-16(위아래 64px)이 과도하게 커 보이던 것 축소 */
-@media (max-width: 640px) {
-  .v-container.py-16 { padding-top: 32px !important; padding-bottom: 32px !important; }
 }
 </style>

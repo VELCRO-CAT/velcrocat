@@ -1,5 +1,5 @@
 <template>
-  <v-container class="py-16 d-flex justify-center align-center" style="min-height:60vh">
+  <v-container class="py-6 d-flex justify-center align-center" style="min-height:60vh">
     <div class="text-center">
       <v-progress-circular indeterminate color="#111" size="48" class="mb-4" />
       <p class="text-body-1">{{ t('authCallback.processing') }}</p>
