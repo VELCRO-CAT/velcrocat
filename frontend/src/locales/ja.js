@@ -253,6 +253,7 @@ export default {
     couponApplyBtn: '適用',
     couponRemoveBtn: '取消',
     couponApplied: '{code} クーポンが適用されました',
+    couponOff: '₩{amount} 割引',
     discountAmount: 'クーポン割引',
     totalPay: '合計決済金額',
     payBtn: '₩{amount}を支払う',

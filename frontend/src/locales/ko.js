@@ -257,6 +257,7 @@ export default {
     couponApplyBtn: '적용',
     couponRemoveBtn: '취소',
     couponApplied: '{code} 쿠폰이 적용되었습니다',
+    couponOff: '{amount}원 할인',
     discountAmount: '쿠폰 할인',
     totalPay: '총 결제금액',
     payBtn: '{amount}원 결제하기',

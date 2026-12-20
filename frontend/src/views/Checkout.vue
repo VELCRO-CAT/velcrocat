@@ -279,28 +279,29 @@
             <div class="summary-divider"></div>
 
             <!-- 쿠폰 입력 -->
-            <div class="coupon-box">
-              <template v-if="!appliedCoupon">
-                <div class="coupon-input-row">
-                  <input
-                    v-model="couponInput"
-                    class="coupon-input"
-                    :placeholder="t('checkout.couponPlaceholder')"
-                    @keyup.enter="applyCoupon"
-                  />
-                  <button class="coupon-apply-btn" :disabled="!couponInput.trim() || couponLoading" @click="applyCoupon">
-                    {{ t('checkout.couponApplyBtn') }}
-                  </button>
-                </div>
-                <p v-if="couponError" class="coupon-error">{{ couponError }}</p>
-              </template>
-              <div v-else class="coupon-applied-row">
-                <span class="coupon-applied-text">
-                  <v-icon size="14" color="#2a9d5c" class="mr-2">mdi-check-circle</v-icon>
-                  {{ t('checkout.couponApplied', { code: appliedCoupon.code }) }}
-                </span>
-                <button class="coupon-remove-btn" @click="removeCoupon">{{ t('checkout.couponRemoveBtn') }}</button>
+            <div v-if="!appliedCoupon" class="coupon-box">
+              <div class="coupon-input-row">
+                <input
+                  v-model="couponInput"
+                  class="coupon-input"
+                  :placeholder="t('checkout.couponPlaceholder')"
+                  @keyup.enter="applyCoupon"
+                />
+                <button class="coupon-apply-btn" :disabled="!couponInput.trim() || couponLoading" @click="applyCoupon">
+                  {{ t('checkout.couponApplyBtn') }}
+                </button>
               </div>
+              <p v-if="couponError" class="coupon-error">{{ couponError }}</p>
+            </div>
+            <div v-else class="coupon-ticket">
+              <div class="coupon-ticket-main" role="status">
+                <p class="coupon-ticket-label">
+                  <v-icon size="16" color="#5fd38d">mdi-check-circle</v-icon>
+                  <span>{{ t('checkout.couponApplied', { code: appliedCoupon.code }) }}</span>
+                </p>
+                <p class="coupon-ticket-amount">{{ t('checkout.couponOff', { amount: appliedCoupon.discountAmount.toLocaleString() }) }}</p>
+              </div>
+              <button class="coupon-remove-btn" @click="removeCoupon">{{ t('checkout.couponRemoveBtn') }}</button>
             </div>
 
             <div class="summary-divider"></div>
@@ -322,7 +323,10 @@
 
             <div class="summary-total">
               <span>{{ t('checkout.totalPay') }}</span>
-              <span class="total-amount">₩{{ finalTotal.toLocaleString() }}</span>
+              <span class="total-prices">
+                <del v-if="appliedCoupon" class="total-original">₩{{ cartStore.total.toLocaleString() }}</del>
+                <span class="total-amount">₩{{ finalTotal.toLocaleString() }}</span>
+              </span>
             </div>
 
             <button
@@ -1128,33 +1132,51 @@ function abandonOrder(orderNo) {
   font-size: 11.5px;
   color: #e53e3e;
 }
-.coupon-applied-row {
+/* 카톡으로 받은 쿠폰 이미지와 같은 검은 쿠폰 모양. 오른쪽 홈은 mask로 파낸다 */
+.coupon-ticket {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 0 0 16px;
-  background: #f3faf5;
-  border: 1px solid #cdebd6;
-  border-radius: 2px;
+  background: #2b2b2b;
+  color: #fff;
+  border-radius: 8px;
+  -webkit-mask: radial-gradient(circle 8px at 100% 50%, transparent 98%, #000);
+  mask: radial-gradient(circle 8px at 100% 50%, transparent 98%, #000);
 }
-.coupon-applied-text {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #2a9d5c;
+.coupon-ticket-main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+}
+.coupon-ticket-label {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: #ddd;
+}
+.coupon-ticket-label span { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+.coupon-ticket-amount {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
 }
 .coupon-remove-btn {
+  flex-shrink: 0;
+  min-width: 72px;
+  min-height: 48px;
+  padding: 0 16px;
   background: none;
   border: none;
-  font-size: 11.5px;
-  color: #888;
+  border-left: 2px dashed #777;
+  color: #ddd;
+  font-size: 12.5px;
   text-decoration: underline;
   cursor: pointer;
-  height: 48px;
-  padding: 0 16px;
 }
-.coupon-remove-btn:hover { color: #111; }
+.coupon-remove-btn:hover { color: #fff; }
 
 .summary-total {
   display: flex;
@@ -1166,6 +1188,15 @@ function abandonOrder(orderNo) {
   font-size: 14px;
   font-weight: 600;
   color: #555;
+}
+.total-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.total-original {
+  font-size: 14px;
+  color: #767676;
 }
 .total-amount {
   font-size: 22px;

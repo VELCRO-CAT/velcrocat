@@ -253,6 +253,7 @@ export default {
     couponApplyBtn: '使用',
     couponRemoveBtn: '取消',
     couponApplied: '已应用优惠券 {code}',
+    couponOff: '优惠 ₩{amount}',
     discountAmount: '优惠券折扣',
     totalPay: '总支付金额',
     payBtn: '支付 ₩{amount}',
