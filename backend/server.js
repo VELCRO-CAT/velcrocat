@@ -90,7 +90,6 @@ app.use('/api/addresses', require('./routes/addresses'));
 app.use('/api/orders',    require('./routes/orders'));
 app.use('/api/coupons',   require('./routes/coupons'));
 app.use('/api/payment/mainpay', require('./routes/mainpay'));
-app.use('/api/payment',   require('./routes/payment'));
 app.use('/api/admin',     require('./routes/admin'));
 app.use('/api/inquiries', require('./routes/inquiries'));
 app.use('/api/upload', require('./routes/upload'));

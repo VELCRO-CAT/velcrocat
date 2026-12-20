@@ -8,6 +8,7 @@ const bcrypt = require('bcryptjs');
 const db = require('../db');
 const { optionalAuthMiddleware } = require('../middleware/auth');
 const { validateCoupon } = require('../services/coupons');
+const { priceItems } = require('../services/pricing');
 const { applyOrderPaid } = require('../services/orderFulfillment');
 
 // 무통장입금 계좌 기본값 — 관리자가 /admin/bank-settings에서 settings 테이블 값을 바꾸지 않았을 때 사용
@@ -105,15 +106,21 @@ function closeAndRedirectHtml(redirectUrl, message = '결제 처리 중...') {
 // 1. 결제 준비 (READY)
 router.post('/ready', optionalAuthMiddleware, async (req, res) => {
   try {
-    const { items, shippingAddress, paymethod = 'CARD', guestInfo, couponCode, depositorName } = req.body;
+    const { shippingAddress, paymethod = 'CARD', guestInfo, couponCode, depositorName } = req.body;
 
-    if (!items?.length) {
+    if (!Array.isArray(req.body.items) || !req.body.items.length) {
       return res.status(400).json({ error: '주문 정보가 부족합니다' });
     }
 
-    // 금액은 클라이언트가 보낸 amount를 신뢰하지 않고, 상품 가격 합계로 서버가 직접 계산한다.
+    // 금액은 클라이언트가 보낸 amount와 상품 가격을 신뢰하지 않고, DB 가격으로 서버가 직접 계산한다.
     // 쿠폰 할인도 여기서 다시 검증·계산한 값만 반영 — 클라이언트가 보여준 미리보기 금액은 참고용일 뿐.
-    const subtotal = items.reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.quantity) || 1), 0);
+    let items, subtotal;
+    try {
+      ({ items, subtotal } = await priceItems(req.body.items));
+    } catch (e) {
+      if (!e.status) throw e;
+      return res.status(e.status).json({ error: e.message, prices: e.prices });
+    }
     let discountAmount = 0;
     if (couponCode) {
       try {

@@ -82,6 +82,11 @@ export const useCartStore = defineStore('cart', {
         else { item.qty = qty; this.save(); }
       }
     },
+    // prices: { 상품id: 새 가격 }
+    updatePrices(prices) {
+      for (const i of this.items) if (prices[i.id] != null) i.price = prices[i.id];
+      this.save();
+    },
     clearCart() {
       this.items = [];
       this.save();

@@ -618,6 +618,14 @@ async function processPayment() {
     }, 500);
   } catch (e) {
     error.value = e.response?.data?.error || t('checkout.errorPaymentFailed');
+    // 담아둔 사이 가격이 바뀐 경우: 새 가격으로 고치고 쿠폰 할인도 다시 계산한다
+    if (e.response?.data?.prices) {
+      cartStore.updatePrices(e.response.data.prices);
+      if (appliedCoupon.value) {
+        appliedCoupon.value = null;
+        await applyCoupon();
+      }
+    }
     loading.value = false;
   }
 }
