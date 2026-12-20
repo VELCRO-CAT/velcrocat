@@ -424,10 +424,18 @@ async function applyCoupon() {
   }
 }
 function removeCoupon() {
+  localStorage.removeItem('vcat_coupon');
   appliedCoupon.value = null;
   couponInput.value = '';
   couponError.value = '';
 }
+// 쿠폰 링크(/event/coupon)로 들어왔던 손님은 코드를 자동으로 적용해준다
+onMounted(() => {
+  const saved = localStorage.getItem('vcat_coupon');
+  if (!saved || cartStore.items.length === 0) return;
+  couponInput.value = saved;
+  applyCoupon();
+});
 const addresses = ref([]);
 const selectedAddressId = ref('new');
 const saveAsDefaultAddress = ref(true);
@@ -576,6 +584,7 @@ async function processPayment() {
     if (data?.bankTransfer) {
       // 무통장입금은 PG 결제창 없이 바로 주문이 접수된다 — 계좌 안내는 order-complete 화면에서 보여준다.
       cartStore.clearCart();
+      localStorage.removeItem('vcat_coupon');
       router.push(`/order-complete?orderNo=${encodeURIComponent(data.orderNo)}`);
       return;
     }

@@ -155,6 +155,7 @@ async function checkStatus() {
       order.value = data;
       phase.value = 'paid';
       cartStore.clearCart(); // 실제 결제 확인 후에만 장바구니를 비운다
+      localStorage.removeItem('vcat_coupon');
       return;
     }
     if (data.status === 'cancelled') {

@@ -186,6 +186,14 @@ export default {
     selectColor: '请选择颜色',
     selectSize: '请选择尺码'
   },
+  eventCoupon: {
+    alt: 'VELCROCAT VIP 50% 优惠券，满3万韩元可用',
+    title: '优惠券已准备好',
+    desc: '将商品加入购物车，结账时会自动优惠。',
+    useBtn: '去使用优惠券',
+    noCode: '此链接没有优惠码，请重新确认收到的链接。',
+    checkFailed: '无法确认优惠券，请稍后再试。'
+  },
   notFound: {
     title: '找不到页面',
     desc: '该页面可能已移动或不存在。',

@@ -190,6 +190,14 @@ export default {
     selectColor: '컬러를 선택해주세요',
     selectSize: '사이즈를 선택해주세요'
   },
+  eventCoupon: {
+    alt: 'VELCROCAT VIP 50% 쿠폰, 3만원 이상 구매 시 사용 가능',
+    title: '쿠폰이 준비됐어요',
+    desc: '상품을 담고 결제 화면으로 가면 자동으로 할인돼요.',
+    useBtn: '쿠폰 사용하러 가기',
+    noCode: '쿠폰 코드가 없는 링크예요. 받으신 링크를 다시 확인해주세요.',
+    checkFailed: '쿠폰을 확인하지 못했어요. 잠시 후 다시 열어주세요.'
+  },
   notFound: {
     title: '페이지를 찾을 수 없습니다',
     desc: '주소가 바뀌었거나 없는 페이지예요.',

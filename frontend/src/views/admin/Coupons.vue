@@ -52,6 +52,7 @@
             <div class="form-field">
               <label class="field-label">최소 주문금액</label>
               <select v-model.number="form.minOrderAmount" class="field-input">
+                <option :value="30000">3만원</option>
                 <option :value="50000">5만원</option>
                 <option :value="100000">10만원</option>
                 <option :value="150000">15만원</option>
@@ -64,6 +65,7 @@
             <div class="form-field">
               <label class="field-label">사용 횟수 한도</label>
               <select v-model.number="form.usageLimit" class="field-input">
+                <option :value="1">1회</option>
                 <option :value="10">10회</option>
                 <option :value="20">20회</option>
               </select>

@@ -186,6 +186,14 @@ export default {
     selectColor: 'Please select a color',
     selectSize: 'Please select a size'
   },
+  eventCoupon: {
+    alt: 'VELCROCAT VIP 50% coupon, for orders of ₩30,000 or more',
+    title: 'Your coupon is ready',
+    desc: 'Add items to your cart and the discount is applied at checkout.',
+    useBtn: 'Use my coupon',
+    noCode: 'This link has no coupon code. Please check the link you received.',
+    checkFailed: 'We could not check the coupon. Please try again shortly.'
+  },
   notFound: {
     title: 'Page not found',
     desc: 'The page may have moved or no longer exists.',
